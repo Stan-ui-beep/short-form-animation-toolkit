@@ -1,0 +1,23 @@
+{
+  "name": "short-form-animation-toolkit",
+  "version": "0.1.0",
+  "private": true,
+  "description": "Dialogue-free 10-15 s vertical stickman animations rendered with Remotion.",
+  "scripts": {
+    "typecheck": "tsc --noEmit",
+    "compositions": "remotion compositions src/index.ts",
+    "still": "remotion still src/index.ts",
+    "preview": "remotion render src/index.ts --scale=0.5 --crf=28",
+    "render": "remotion render src/index.ts"
+  },
+  "dependencies": {
+    "@remotion/cli": "4.0.548",
+    "react": "19.3.1",
+    "react-dom": "19.3.1",
+    "remotion": "4.0.548"
+  },
+  "devDependencies": {
+    "@types/react": "19.3.3",
+    "typescript": "5.9.3"
+  }
+}
