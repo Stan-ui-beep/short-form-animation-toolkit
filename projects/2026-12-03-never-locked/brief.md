@@ -28,5 +28,5 @@ verified 1080×1920 60 fps MP4.
 
 ## Approval
 - [x] Concept approved (2026-12-03, with refinements — see concept.md)
-- [ ] Storyboard approved
+- [x] Storyboard approved (2026-12-03, with refinements — see storyboard.md)
 - [ ] Final video approved

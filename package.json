@@ -5,9 +5,10 @@
   "description": "Dialogue-free 10-15 s vertical stickman animations rendered with Remotion.",
   "scripts": {
     "typecheck": "tsc --noEmit",
+    "sound:never-locked": "node scripts/sound/never-locked.mjs",
     "compositions": "remotion compositions src/index.ts",
     "still": "remotion still src/index.ts",
-    "preview": "remotion render src/index.ts --scale=0.5 --crf=28",
+    "preview": "remotion render src/index.ts --scale=0.5 --crf=20",
     "render": "remotion render src/index.ts"
   },
   "dependencies": {

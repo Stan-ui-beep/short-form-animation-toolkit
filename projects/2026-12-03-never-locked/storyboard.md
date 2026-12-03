@@ -1,6 +1,16 @@
 # Storyboard — Gate B
 
-**Status:** STORYBOARD REVIEW (awaiting user approval). No animation or rendering until approved.
+**Status:** STORYBOARD APPROVED 2026-12-03 with refinements → IN PRODUCTION → preview v1 RENDERED (awaiting review)
+
+## Approved refinements (user, 2026-12-03)
+1. Keep the stickman visually prominent and emotionally readable against the enormous door; adjust
+   framing and character scale as needed. → Character scaled up and limbs thickened; camera framed at
+   1.22–1.45× zoom with the door's top cropped so it still feels enormous.
+2. Final message appears at ≈12.75 s, once he has turned forward again, and stays to the last frame.
+   → Fades in 12.75–13.00 s; fully legible 13.00–14.00 s.
+3. Cinematic, controlled camera; no excessive shake or unnecessary effects. → All camera shake removed.
+
+The table below is the storyboard as originally approved. Where the refinements above differ, they win.
 
 - Project ID: 2026-12-03-never-locked
 - Working title (internal only): Never Locked
@@ -88,4 +98,4 @@ production.
   the Google Drive folder.
 
 ## Approval
-- [ ] User approved storyboard
+- [x] User approved storyboard (2026-12-03, with the three refinements above)

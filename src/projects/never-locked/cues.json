@@ -1,0 +1,23 @@
+{
+  "durationSeconds": 14.0,
+  "knocks": [
+    { "t": 0.10, "strength": 0.48, "pitch": 1.0 },
+    { "t": 0.60, "strength": 0.48, "pitch": 1.0 },
+    { "t": 1.10, "strength": 0.48, "pitch": 1.0 },
+    { "t": 3.40, "strength": 1.0, "pitch": 0.84 },
+    { "t": 3.90, "strength": 1.0, "pitch": 0.84 },
+    { "t": 4.90, "strength": 0.24, "pitch": 1.05 }
+  ],
+  "footsteps": [1.78, 2.05, 3.22, 5.50, 5.68, 11.62, 12.00, 12.20],
+  "slideStart": 5.70,
+  "settle": 6.75,
+  "pulses": [7.0, 8.2, 9.3],
+  "glint": 8.20,
+  "silenceStart": 9.40,
+  "notice": 10.35,
+  "grip": 11.40,
+  "latch": 11.45,
+  "doorFullyOpen": 12.05,
+  "messageIn": 12.75,
+  "tailFadeStart": 13.60
+}
