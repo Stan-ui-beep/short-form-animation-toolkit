@@ -27,6 +27,9 @@ _Add experiments here and mark their outcome._
 
 ## Video-specific feedback
 _Add dated notes tied to a project folder._
+- 2026-12-03 · `projects/2026-12-03-never-locked` — Chose "Never Locked" over three alternatives.
+  Asked that the key object (door handle) be subtly visible from the start so the audience notices it
+  before the character, and that the payoff include a reflective pause rather than an immediate exit.
 
 ## Open questions
 _Add unresolved creative or technical decisions._

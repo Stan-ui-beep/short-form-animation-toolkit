@@ -10,7 +10,7 @@
 - Real-life situation: Waiting to be invited, approved or picked instead of simply acting
 - Any required visual elements: One stickman, one tall door, a sliver of light under it
 - Any elements to avoid: Second characters, text other than the final message, comedy beats
-- Preferred final message (optional): —
+- Preferred final message (optional): "It was never locked." (exact, user-confirmed)
 - Reference assets (optional): —
 
 ## Prototype scope (CLAUDE.md §18)
@@ -27,6 +27,6 @@ verified 1080×1920 60 fps MP4.
 - No logo, watermark or branded outro.
 
 ## Approval
-- [ ] Concept approved
+- [x] Concept approved (2026-12-03, with refinements — see concept.md)
 - [ ] Storyboard approved
 - [ ] Final video approved

@@ -1,6 +1,6 @@
 # Concept batch — 2026-12-03 (Gate A)
 
-**Status:** CONCEPT REVIEW (awaiting user selection). Concept 1 is in
+**Status:** Concept 1 (Never Locked) selected 2026-12-03. Concepts 2–4 not selected; kept for later. Concept 1 is in
 `2026-12-03-never-locked/concept.md`. A project folder is created only for the concept chosen.
 
 ---

@@ -1,6 +1,16 @@
 # Concept — Gate A
 
-**Status:** CONCEPT REVIEW (awaiting user approval)
+**Status:** CONCEPT APPROVED 2026-12-03 with refinements → STORYBOARD REVIEW
+
+## Approved refinements (user, 2026-12-03)
+1. The door handle is subtly visible from the opening shot, so the audience can notice it before he does.
+2. After the door opens he pauses at the threshold instead of walking through; his body language shows
+   realisation and self-reflection.
+3. Final message stays exactly: **"It was never locked."**
+4. Keep the dark cinematic atmosphere, white faceless stickman, subtle red accents and 2.5D depth.
+5. Runtime around 14 seconds.
+
+---
 
 - **Working title (internal only):** Never Locked
 - **Niche / topic:** Psychology — waiting for permission / learned helplessness
