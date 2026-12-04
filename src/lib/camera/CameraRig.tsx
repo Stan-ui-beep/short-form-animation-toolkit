@@ -1,26 +1,26 @@
-// 2.5D camera: every layer shares one camera (zoom + focus point) but moves by its own parallax
-// factor. parallax 1 = the main stage plane; > 1 = closer to the lens (moves more); < 1 = farther.
+// 2.5D camera layer: every plane of a scene shares one camera but moves by its own parallax factor.
+// parallax 1 = the stage the characters stand on; > 1 = nearer the lens (moves more); < 1 = farther.
+// Camera math lives in camera.ts; shot framing in shots.ts; shot lists in sequence.ts.
 import React from 'react';
 import { AbsoluteFill } from 'remotion';
-import { VIDEO } from '../video-config';
+import { planeTransform, planeView, type Camera } from './camera';
 
-export type Camera = { zoom: number; cx: number; cy: number };
+export type { Camera } from './camera';
+export { projectToScreen } from './camera';
 
 export const CameraLayer: React.FC<{ camera: Camera; parallax?: number; children: React.ReactNode }> = ({
   camera,
   parallax = 1,
   children,
 }) => {
-  const midX = VIDEO.width / 2;
-  const midY = VIDEO.height / 2;
-  const zoom = 1 + (camera.zoom - 1) * parallax;
-  const cx = midX + (camera.cx - midX) * parallax;
-  const cy = midY + (camera.cy - midY) * parallax;
+  const { blur } = planeView(camera, parallax);
   return (
     <AbsoluteFill
       style={{
         transformOrigin: '0 0',
-        transform: `translate(${midX}px, ${midY}px) scale(${zoom}) translate(${-cx}px, ${-cy}px)`,
+        transform: planeTransform(camera, parallax),
+        // Depth of field (rack focus). Skipped entirely when sharp, so legacy scenes render unchanged.
+        ...(blur > 0.05 ? { filter: `blur(${blur.toFixed(2)}px)` } : {}),
       }}
     >
       {children}
@@ -28,12 +28,6 @@ export const CameraLayer: React.FC<{ camera: Camera; parallax?: number; children
   );
 };
 
-/** Where a scene point appears on screen for a given camera (use to pin screen-space labels to world objects). */
-export function projectToScreen(camera: Camera, point: { x: number; y: number }, parallax = 1) {
-  const midX = VIDEO.width / 2;
-  const midY = VIDEO.height / 2;
-  const zoom = 1 + (camera.zoom - 1) * parallax;
-  const cx = midX + (camera.cx - midX) * parallax;
-  const cy = midY + (camera.cy - midY) * parallax;
-  return { x: midX + (point.x - cx) * zoom, y: midY + (point.y - cy) * zoom };
-}
+/** Black overlay for 'dip' transitions from cameraAt(). Render above the scene, below the final message. */
+export const DipOverlay: React.FC<{ opacity: number }> = ({ opacity }) =>
+  opacity > 0.001 ? <AbsoluteFill style={{ background: '#000', opacity }} /> : null;

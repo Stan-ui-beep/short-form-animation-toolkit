@@ -20,7 +20,7 @@ Never mark a video approved without explicit user approval.
 
 ## Approval gates
 1. Concept: wait for user approval.
-2. Storyboard: wait for user approval. The Typography plan (or "final message only") is approved as
+2. Storyboard: wait for user approval. The camera plan (shot list) and the Typography plan (or "final message only") is approved as
    part of the storyboard; adding, removing or rewording on-screen text later is a change that needs approval.
 3. Production: proceed after storyboard approval.
 4. Final review: deliver preview/export and wait for user approval.

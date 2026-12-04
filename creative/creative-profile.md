@@ -16,10 +16,21 @@
 - Target export: 1080×1920, 60 fps, MP4.
 - Approval required for concept, storyboard and final video.
 - Never conventional subtitles, dialogue captions or narration transcripts. (user, 2026-12-04)
+- Dynamic cinematography: the camera never stays locked at one angle, framing or distance for a whole
+  video. Every video gets a per-scene camera plan, and every shot change is motivated by the story.
+  (user, 2026-12-04; applies to future videos)
 - Never invent factual statistics; on-screen numbers are story-internal or user-supplied with a
   recorded source. (user, 2026-12-04)
 
 ## Visual directions
+### Dynamic cinematography — core rule, 2026-12-04 (skill: `cinematography`)
+- Techniques: establishing wides, medium shots, close-ups and extreme close-ups, high and low angles,
+  side profiles and three-quarter views, tracking, dolly-in and dolly-out, pan and tilt, controlled
+  orbits, over-the-shoulder, rack focus.
+- Smooth, intentional movement. No excessive shake, random zooms, or angle changes only for variety.
+  Consistent proportions and spatial continuity, and readable, well-placed text.
+- Never Locked keeps its approved single continuous shot unless the user asks for a change.
+
 ### Motion typography — approved 2026-12-04 (skill: `motion-typography`)
 An optional information layer *in addition to* the cinematic stickman style, not a replacement for it.
 The fixed rule "minimal text; one final message" still stands. This layer is used only where the topic

@@ -25,7 +25,11 @@ Prefer reusable components:
 - `StickFigure` — stable character proportions and pose inputs.
 - `Limb` / joint helpers — consistent joint and limb rendering.
 - `SceneEnvironment` — background, floor, depth planes and lighting.
-- `CameraRig` — controlled pan, zoom and parallax.
+- Camera system (`src/lib/camera`): `CameraLayer` per depth plane; `frameShot` for shot sizes and
+  angles; `cameraAt` for shot lists with cut, move and dip transitions; `tracking` for follow shots;
+  `viewYaw` for orbit-consistent character yaw; `projectToScreen` and `unproject` for placing
+  labels and props. Implement the storyboard's camera plan as a `Shot[]` list; see the
+  `cinematography` skill.
 - `TextReveal` — restrained final-message reveal.
 - `Title`, `Label`, `Stat`, `ProgressBar` (`src/lib/typography`) — information typography; see the
   `motion-typography` skill. Tokens live in `tokens.ts`; fonts load via `ensureDisplayFont`.

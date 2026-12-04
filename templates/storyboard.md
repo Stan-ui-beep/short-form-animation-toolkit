@@ -13,6 +13,16 @@
 | __–__s | Conflict | | | | | | | |
 | __–end | Powerful ending | | | | | | | |
 
+## Camera plan
+_Required. Change framing on new beats only, and give each shot a story reason. Sizes: EWS / WS / FS / MS / MCU / CU / ECU._
+
+| Shot | In → out | Size | Angle / view | Movement | Enter (cut / move / dip) | Story reason |
+|---|---|---|---|---|---|---|
+| 01 | | | | | — (opening frame) | |
+
+- Screen direction / axis:
+- Depth planes used (far / stage / near):
+
 ## Typography plan
 _Write "Final message only" if the video is pure cinematic. No subtitles or captions. Every row must add meaning._
 

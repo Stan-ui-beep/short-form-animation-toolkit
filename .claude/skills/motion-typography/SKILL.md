@@ -122,6 +122,8 @@ Defined in `src/lib/typography/tokens.ts`. Change them there, not in each scene.
 - **Minimum full-opacity holds:** title 1.2 s, label 1.0 s, stat 1.0 s after it settles. For text,
   allow about 0.3 s per word beyond 3 words.
 - Do not let typography move while the camera moves fast. Let it settle with the shot.
+- Plan text per shot: an element that spans a cut must still be readable and clear of the character
+  in the new framing, otherwise end it before the cut or re-enter it after.
 
 ## Implementation
 ```tsx

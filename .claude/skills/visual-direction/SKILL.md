@@ -34,6 +34,14 @@ Create depth with:
 
 Do not add depth effects merely for decoration. Camera movement must reinforce story information or emotion.
 
+## Cinematography
+Dynamic, motivated camera work is a core rule (see the `cinematography` skill). Vary shot size, angle
+and distance across story beats: wide for scale and isolation, close for key actions and realisations,
+low or high angles for power or vulnerability. Track movement, push in for tension, pull back to
+reveal. Never keep one locked framing for a whole video, and never move the camera without a reason.
+Build each environment in depth planes (far, stage, near) with bleed beyond the frame so that angles,
+orbits and pull-backs hold up.
+
 ## Composition
 - Keep the main action readable on a phone screen.
 - Use negative space intentionally.

@@ -35,6 +35,14 @@ description: Render, inspect and validate short vertical animation exports and t
 - No logo, watermark, channel name or unwanted title appears.
 - No accidental blank frames, flicker or one-frame pops.
 
+## Camera QC
+- Every shot in the approved camera plan appears at its timecode. There are no unplanned moves and no
+  locked single framing for the whole video.
+- No pops: frame-difference spikes only at planned cuts (see the `cinematography` skill for the FFmpeg check).
+- The subject never drifts out of frame. No unintended cropping of heads or hands. No jitter in tracking.
+- Screen direction and prop positions are consistent across cuts. No environment edges are revealed.
+- Character proportions are identical in every shot (zoom only).
+
 ## Typography QC (when titles, labels or statistics are used)
 - Text exactly matches the approved Typography plan; no spelling errors.
 - No text is below 30 px at 1080×1920, and it is legible on the half-size preview.

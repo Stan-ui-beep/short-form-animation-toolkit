@@ -52,6 +52,12 @@ Use timecodes and include action, character blocking, camera, lighting, sound an
 The final message should remain visible long enough to read comfortably, usually around 1.5–2.5 seconds
 depending on word count and motion.
 
+### Camera plan (required)
+Every storyboard includes a camera plan, written before animation (see the `cinematography` skill).
+For each beat give shot size, angle, movement and how it is entered (cut, move or dip), plus a one-line
+story reason. The camera must not stay at one angle, framing and distance for the whole video, but
+every change must be motivated by a new beat.
+
 ### Typography opportunities pass
 Before submitting the storyboard, go through each beat and ask: does a title, object label or
 indicator add information or meaning here that the action cannot? Record only the ones that do in
