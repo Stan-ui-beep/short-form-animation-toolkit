@@ -1,7 +1,7 @@
 // 3-D stickman solver for sets built in true perspective (see camera/perspective.ts).
 // Same proportions as the 2.5D rig (RIG); joints are solved in world space (X right, Y up, Z toward
 // the default front camera), then projected per shot, so every angle (front, side, overhead, low,
-// POV) shows the same body in the same room. Rendered by Figure3D.tsx in the existing look.
+// POV) shows the same body in the same room. Drawn by the scene (see the-last-hour/Scene.tsx) in the existing look.
 import { RIG } from './rig';
 import type { Vec3 } from '../camera/perspective';
 
