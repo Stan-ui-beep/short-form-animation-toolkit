@@ -1,7 +1,7 @@
 # Storyboard — Gate B (v2, corrected)
 
-**Status:** STORYBOARD v2 — awaiting final Gate B approval (2026-12-04). No animation, rendering or
-rig changes until approved.
+**Status:** STORYBOARD v2 APPROVED 2026-12-04 (Gate B, after the climb-timing correction) → IN PRODUCTION.
+Full-resolution rendering waits for preview approval.
 
 - Project ID: 2026-12-04-the-elevator
 - Working title (internal only): The Elevator
@@ -112,19 +112,26 @@ rig changes until approved.
 
 ### 5 · The Climb — 12.00–15.00 (Ending) — restaged
 Four flights cannot be climbed in 3 s at a believable pace (24 steps would need 8 steps/s). The climb
-is told as **three setups at a natural pace, 0.42–0.47 s per step (≈2.2 steps/s, purposeful)**,
-joined by **ellipsis cuts**. Landing numbers and stronger gold carry the time and distance that
-the cuts skip. **8 of 24 steps are seen; flights 1, 2 and 4 are shown, flight 3 is implied.**
+is told as **three setups at one constant, natural pace of 0.45 s per step (≈2.2 steps/s)**,
+joined by **ellipsis cuts**. Landing numbers, the passing railing and stronger gold carry the
+distance the cuts skip.
+
+**Timing reconciliation (correction, 2026-12-04).** 3.00 s of screen time at 0.45 s per step holds
+6.7 step cycles. The climb therefore shows **7 foot plants**: stair steps 1, 2 · 9, 10 · 23, 24, plus
+the plant onto the top landing. The cycle that ends on step 1 starts in 4B (lift-off at 11.70). Within
+each setup consecutive plants are exactly 0.45 s apart. Each cut falls 0.20–0.35 s after a plant, on
+the push-off, so no step is ever shown faster than 0.45 s. Flights 1, 2 and 4 are seen; flight 3 is
+implied.
 
 | Setup | Time | Size / angle / view | Movement | Steps seen (foot plants) | Progress cues |
 |---|---|---|---|---|---|
-| **5A** | 12.00–12.80 | **ECU low angle** on step 1 → MS | **Tilt up and pull back**, following his rise | Step 1 at **12.15** (decisive), step 2 at **12.62** | Gold spill on the treads ahead |
-| **5B** | 12.80–13.95 | **FS, low angle (−10°), profile** | **Tracking** diagonally up-right with lead room; near-plane balusters sweep past (parallax) | Steps 8, 9, 10 at **12.95, 13.40, 13.85** | Landing **02** passes behind (left), **03** comes into frame ahead |
-| **5C** | 13.95–15.00 | **MS, low angle, three-quarter**, the gold source ahead | **Tracking** up the last flight, rising with him | Steps 22, 23 at **14.12, 14.56**; onto the top landing at **14.98** | **04** below at frame left as it opens; **05** on the top landing wall; strongest gold, rim light, haze rays |
+| **5A** | 12.00–12.85 | **ECU low angle** on step 1 → MS | **Tilt up and pull back**, following his rise | Step 1 at **12.15** (decisive), step 2 at **12.60** | Gold spill on the treads ahead |
+| **5B** | 12.85–13.95 | **FS, low angle (−10°), profile** | **Tracking** diagonally up-right with lead room; near-plane balusters sweep past (parallax) | Steps 9, 10 at **13.05, 13.50** | Landing **02** passes behind (left), **03** comes into frame ahead |
+| **5C** | 13.95–15.00 | **MS, low angle, three-quarter**, the gold source ahead | **Tracking** up the last flight, rising with him | Steps 23, 24 at **14.10, 14.55**; onto the top landing at **15.00** (the cut lands on the plant) | **04** below at frame left as it opens; **05** on the top landing wall; strongest gold, rim light, haze rays |
 
 - **Cuts:**
   - 12.00: on the start of the step.
-  - 12.80: **ellipsis cut on a foot plant**, the end of flight 1 jumping to mid flight 2.
+  - 12.85: **ellipsis cut on the push-off** after the step-2 plant, jumping from flight 1 to mid flight 2.
   - 13.95: **hidden wipe cut.** A near-plane newel post crosses the lens for 5 frames (13.90–13.98) and
     the cut happens behind it, skipping flight 3.
 - **Body mechanics** (they make it read as effort, not gliding):
@@ -164,8 +171,8 @@ the cuts skip. **8 of 24 steps are seen; flights 1, 2 and 4 are shown, flight 3 
 | 3B | 7.30–9.00 | OTS | Slightly low; back view | Push-in + rack focus | Cut on gaze | Realisation: attention moves to the way up |
 | 4A | 9.00–10.60 | WS two-shot | Eye; side | Near-static | Cut | The choice laid out spatially |
 | 4B | 10.60–12.00 | CU | Eye → slightly low; three-quarter | Slow push-in | Cut on head turn | Resolve |
-| 5A | 12.00–12.80 | ECU → MS | Low | Tilt-up and pull-back | Cut on action | The first step as the turning point |
-| 5B | 12.80–13.95 | FS | Low −10°; profile | Tracking + near-plane parallax | Ellipsis cut | Sustained effort; progress via landing numbers |
+| 5A | 12.00–12.85 | ECU → MS | Low | Tilt-up and pull-back | Cut on action | The first step as the turning point |
+| 5B | 12.85–13.95 | FS | Low −10°; profile | Tracking + near-plane parallax | Ellipsis cut | Sustained effort; progress via landing numbers |
 | 5C | 13.95–15.00 | MS | Low; three-quarter | Tracking, rising | Wipe cut (newel post) | The final flight into the light |
 | 6A | 15.00–18.00 | EWS | **High +12°** | Very slow pull-back | Cut | Irony and reveal in one calm frame for the message |
 
@@ -193,10 +200,10 @@ No subtitles or captions. The final message is the most prominent text, and the 
 | 2.20 → 6.00; 9.00–10.60; 15.25 → 18.00 | In-world indicator | 27 ▼ · 26 ▼ · 25 ▼ · ▲ · 26 ▲ · 27 ▲ · 28 ▲ … G | Red display above the doors | See the indicator beat sheet | Hope, then the elevator leaving; it arrives too late | Story-internal |
 | 3.05 → 5.05 | In-world wall clock | 09:00 → 11:47 | Digital clock left of the elevator | Time-lapse count, easing onto 11:47 | Time wasted waiting | Fictional time-lapse (user-confirmed) |
 | 7.90 → 10.30 | Object label | **ALWAYS OPEN** | Pointer from the first stair nosing up to the dark wall space right of and above flight 1. Placed via `projectToScreen` so it is clear of his head in 3B and of his body in 4A. | **Subtle:** a 2 px line at 60 % of the standard line colour, a small tick marker; the line draws 0.30 s, then the text slides in 0.30 s. Label size 38 px in soft grey. Fades 10.00–10.30. | The stairs were available the whole time | — |
-| 12.80 → 15.00 | In-world landing numbers | 02 · 03 · 04 · 05 | Painted on the wall at each landing (Chakra Petch) | Static; each catches more gold as he passes | Progress through climbing | Story-internal |
+| 12.85 → 15.00 | In-world landing numbers | 02 · 03 · 04 · 05 | Painted on the wall at each landing (Chakra Petch) | Static; each catches more gold as he passes | Progress through climbing | Story-internal |
 | 15.60 → 18.00 | Final message | STOP WAITING. / START CLIMBING. | Dark mid-band, safe-left (below) | Line-by-line reveal, held | The lesson | — |
 
-- **Text-free beats:** 6.00–7.90 (giving up and noticing); 10.60–12.80 (resolve and first step);
+- **Text-free beats:** 6.00–7.90 (giving up and noticing); 10.60–12.85 (resolve and first step);
   15.00–15.60 (the arrival irony lands first).
 - **Red:** the call button and indicator only. **Gold:** stair light only. At most 3 elements at once.
 
@@ -235,7 +242,7 @@ No subtitles or captions. The final message is the most prominent text, and the 
 | 9.30–10.30 | Hum swells (looking back), cuts off on the turn | The pull of the familiar, released |
 | 10.60 → | Low pulse begins, building | Resolve |
 | 12.15 | First footstep | Firm, decisive, close |
-| 12.62–14.98 | Stair footsteps, one per plant (8 total) | Alternating; music gains a layer per setup |
+| 12.60, 13.05, 13.50, 14.10, 14.55, 15.00 | Stair footsteps, one per plant (7 including 12.15) | Alternating; music gains a layer per setup |
 | 15.25 | **Ding** | Thin, cold, distant, long reverb |
 | 15.30–15.90 | Doors sliding open (far) | Soft |
 | 15.60 → | Warm resolved chord under the message; receding footsteps | Calm |
@@ -312,5 +319,6 @@ No subtitles or captions. The final message is the most prominent text, and the 
   preview is approved.
 
 ## Approval
-- [ ] User approved storyboard v2 (camera plan, typography plan, gold curve, climb staging, sound
-  design and technical plan)
+- [x] User approved storyboard v2 (2026-12-04): camera plan, typography plan, gold curve, climb staging,
+  sound design, rig and focus-depth additions; indicator sequence confirmed as
+  27 ▼ → 26 → 25 → 26 → 27 → 28 ▲ → G

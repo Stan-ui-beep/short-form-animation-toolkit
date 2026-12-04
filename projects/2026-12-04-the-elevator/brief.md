@@ -45,6 +45,6 @@
 
 ## Approval
 - [x] Concept approved (2026-12-04)
-- [ ] Storyboard approved
+- [x] Storyboard approved (2026-12-04, v2)
 - [ ] Preview approved
 - [ ] Final video approved
