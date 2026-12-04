@@ -35,7 +35,7 @@ function makeLighting(t: number, phoneC: Vec3 | null, figure = false): Lighting 
       const cosA = -v3.dot(dir, axis);
       const spot = clamp((cosA - Math.cos((58 * Math.PI) / 180)) / (Math.cos((22 * Math.PI) / 180) - Math.cos((58 * Math.PI) / 180)), 0, 1);
       // The desk top blocks the lamp from everything under it.
-      const under = pos[1] < DESK.top - 1 && pos[2] > DESK.z0 - 60 ? 0.06 : 1;
+      const under = pos[2] > DESK.z0 - 60 ? 1 - 0.94 * clamp((DESK.top - pos[1]) / 12, 0, 1) : 1; // graded
       const k = l.lamp * 1.35 * under * lam(dir) * (0.12 + 0.88 * spot) / (1 + (dist / 240) ** 2);
       out[0] += k * 1.0; out[1] += k * 0.8; out[2] += k * 0.56;
     }
@@ -74,10 +74,10 @@ function figureItems(P: Projector, L: Lighting, body: Body3, red: number): Layer
     const lum = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
     return [lum * 0.75 + c[0] * 0.25, lum * 0.75 + c[1] * 0.25, lum * 0.75 + c[2] * 0.25];
   };
-  const shade = (p: Vec3, far: boolean) => {
+  const shade = (p: Vec3, far: number) => {
     const c = tone(L(p, null));
-    const under = p[1] < DESK.top - 4 && p[2] > DESK.z0 - 90 ? 0.5 : 1;
-    const k = (far ? 0.8 : 1) * under;
+    const under = p[2] > DESK.z0 - 90 ? 1 - 0.5 * clamp((DESK.top - p[1]) / 16, 0, 1) : 1; // graded: no pops
+    const k = (1 - 0.2 * far) * under;
     return lit(FIG, [c[0] * k, c[1] * k, c[2] * k]);
   };
   const seg = (a: Vec3, b: Vec3, w: number, color: string, key: string) => {
@@ -93,13 +93,14 @@ function figureItems(P: Projector, L: Lighting, body: Body3, red: number): Layer
   };
   const bone = (bn: Bone, key: string) => {
     const mid = v3.mix(bn.a, bn.c, 0.5);
-    const far = P(mid).depth > torsoDepth + 10;
+    // Limbs on the far side of the body are a little darker (graded, so nothing pops as he moves).
+    const far = clamp((P(mid).depth - torsoDepth) / 20, 0, 1);
     seg(bn.a, bn.b, RIG.limb, shade(v3.mix(bn.a, bn.b, 0.5), far), `${key}u`);
     seg(bn.b, bn.c, RIG.limb, shade(v3.mix(bn.b, bn.c, 0.5), far), `${key}l`);
   };
   bone(body.lLeg, 'll');
   bone(body.rLeg, 'rl');
-  seg(body.pelvis, body.neck, RIG.torsoW, shade(v3.mix(body.pelvis, body.neck, 0.65), false), 'torso');
+  seg(body.pelvis, body.neck, RIG.torsoW, shade(v3.mix(body.pelvis, body.neck, 0.65), 0), 'torso');
   bone(body.lArm, 'la');
   bone(body.rArm, 'ra');
   const h = P(body.head);
@@ -137,7 +138,7 @@ function figureItems(P: Projector, L: Lighting, body: Body3, red: number): Layer
 }
 
 /** Lamp-cast shadows of the arms, torso and pencil on the desk top (projected from the bulb). */
-function deskShadows(P: Projector, body: Body3, pen: { back: Vec3; tip: Vec3 } | null, strength: number): Layered[] {
+function deskShadows(P: Projector, body: Body3, pen: { back: Vec3; tip: Vec3 } | null, strength: number, soft = 3, penOnly = false): Layered[] {
   if (strength < 0.01) return [];
   const y = DESK.top + 0.9;
   const proj = (p: Vec3): Vec3 | null => {
@@ -152,23 +153,29 @@ function deskShadows(P: Projector, body: Body3, pen: { back: Vec3; tip: Vec3 } |
     const pb = proj(b);
     if (pa && pb) lines.push([pa, pb, w * ((a[1] + b[1]) / 2 - y > 0 ? 1 + ((a[1] + b[1]) / 2 - y) / 300 : 1)]);
   };
-  for (const bn of [body.lArm, body.rArm]) {
+  for (const bn of penOnly ? [] : [body.lArm, body.rArm]) {
     add(bn.a, bn.b, RIG.limb);
     add(bn.b, bn.c, RIG.limb);
   }
-  if (pen) add(pen.back, pen.tip, 6);
+  if (pen) add(pen.tip, pen.back, penOnly ? 7 : 5);
   const inDesk = (p: Vec3) => p[0] > DESK.x0 && p[0] < DESK.x1 && p[2] > DESK.z0 && p[2] < DESK.z1;
   const clipPts = P.poly([[DESK.x0, y, DESK.z0], [DESK.x1, y, DESK.z0], [DESK.x1, y, DESK.z1], [DESK.x0, y, DESK.z1]]);
   const els = lines.filter(([a, b]) => inDesk(a) || inDesk(b)).map(([a, b, w], i) => {
+    if (penOnly) {
+      // True-perspective quad on the desk plane (a close camera makes a projected stroke width wrong).
+      const d = v3.norm(v3.sub(b, a));
+      const side = v3.mul(v3.norm([-d[2], 0, d[0]]), w / 2);
+      return <polygon key={`sh${i}`} points={P.polyClip([v3.add(a, v3.mul(side, 0.12)), v3.add(b, side), v3.sub(b, side), v3.sub(a, v3.mul(side, 0.12))])} fill="#000" />;
+    }
     const pa = P(a);
     const pb = P(b);
     return <line key={`sh${i}`} x1={pa.x} y1={pa.y} x2={pb.x} y2={pb.y} stroke="#000" strokeWidth={w * (pa.s + pb.s) / 2} strokeLinecap="round" />;
   });
   return [{
     layer: 3, depth: -1e6 + 1,
-    blurBoost: 3,
+    blurBoost: soft,
     el: (
-      <g key="desk-shadows" opacity={0.55 * strength}>
+      <g key="desk-shadows" opacity={(penOnly ? 0.85 : 0.55) * strength}>
         <defs><clipPath id="lh-deskclip"><polygon points={clipPts} /></clipPath></defs>
         <g clipPath="url(#lh-deskclip)">{els}</g>
       </g>
@@ -256,8 +263,16 @@ export const LastHourScene: React.FC<{ t: number }> = ({ t }) => {
     ),
   });
   // The paper is white like him: it keeps the same readable floor in the dark ending.
-  items.push(...paper(P, (pp, n) => LF(pp, n).map((v) => v * 1.45) as RGB, { c: PAPER.c, rotY: paperRot(t) }, PAPER.w, PAPER.d).map((i) => ({ ...i, layer: 3, depth: -1e6 + 2 })));
-  items.push(...deskShadows(P, body, penHeld ? pen : null, lights.lamp));
+  // Mostly neutral (it reads as blank white paper, not pink), like the figure tone.
+  const paperL: Lighting = (pp, n) => {
+    const c = LF(pp, n);
+    const lum = 0.3 * c[0] + 0.59 * c[1] + 0.11 * c[2];
+    return c.map((v) => (lum * 0.7 + v * 0.3) * 1.45) as RGB;
+  };
+  items.push(...paper(P, paperL, { c: PAPER.c, rotY: paperRot(t) }, PAPER.w, PAPER.d).map((i) => ({ ...i, layer: 3, depth: -1e6 + 2 })));
+  // In the pencil close-up the lamp shadow is the depth cue for the gap: darker and sharper there.
+  const macro = shot.name === '5B';
+  items.push(...deskShadows(P, body, penHeld ? pen : null, macro ? Math.min(1, lights.lamp * 2.2) : lights.lamp, macro ? 0.5 : 3, macro));
   const phoneItems = phone(P, L, ph.c, ph.axes, t < 8.3 ? lights.phone : 0);
   const phoneOnDesk = t < 5.3 || t >= 8.3;
   items.push(...phoneItems.map((i) => ({ ...i, layer: phoneOnDesk ? 3 : 4, depth: phoneOnDesk ? i.depth - 1e6 + 10 : i.depth })));

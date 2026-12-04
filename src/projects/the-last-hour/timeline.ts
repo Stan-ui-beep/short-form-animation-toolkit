@@ -99,16 +99,31 @@ export const SHOTS: ShotDef[] = [
     focus: [-20, 240, 380],
     aperture: 8,
   },
-  { // 5B ECU at paper level; rack focus to the clock 15.85–16.00.
+  { // 5B CU over the paper from his right side, pushing in as the tip descends: the blank sheet,
+    // the pencil in profile, the tip above its own lamp shadow — they converge but never meet.
     name: '5B',
-    from: { pos: [-10, 206, 640], target: [-10, 240, 546], focal: 1600 },
-    focus: { a: [-12, 204, 420], b: [0, 680, 30], t0: 15.85, t1: 16.0 },
-    aperture: 14,
+    from: { pos: [-190, 330, 446], target: [-14, 214, 421], focal: 1500 },
+    to: { pos: [-108, 262, 434], target: [-13, 208, 421], focal: 1700 },
+    move: [0, 0.6, ease.inOutSine],
+    focus: [-14, 212, 421],
+    aperture: 2.5,
   },
-  { // 6A WS front, slightly high, perfectly static.
+  { // 5C insert: the clock, straight on — 00:00 flashes once and dies (cut on the zero).
+    name: '5C',
+    from: { pos: [0, 640, 820], target: [0, 678, 0], focal: 1300 },
+    focus: [0, 680, 30],
+    aperture: 0,
+  },
+  { // 5D back on the pencil, the same angle a little closer, now dark: the tip frozen over the sheet.
+    name: '5D',
+    from: { pos: [-100, 256, 433], target: [-13, 207, 421], focal: 1750 },
+    focus: [-14, 212, 421],
+    aperture: 2.5,
+  },
+  { // 6A MWS front, slightly high, perfectly static: dead clock — message — him over the paper.
     name: '6A',
-    from: { pos: [0, 1100, 2000], target: [0, 206, 300], focal: 1918 },
-    focus: [0, 280, 330],
+    from: { pos: [0, 640, 1700], target: [0, 470, 300], focal: 2150 },
+    focus: [0, 300, 360],
     aperture: 2,
   },
 ];
@@ -159,6 +174,23 @@ function displaySeconds(t: number): number {
   return Math.max(0, v - Math.floor(t - t0 + 1e-6));
 }
 
+/** Startup phases (seconds), ending at cues.clock.lock. */
+export const STARTUP = { sweepStep: 0.025, testEnd: 0.183, blinkEnd: 0.217 } as const;
+function startup(t: number): { digits: string; lit: number; colon: number } | null {
+  const lock = cues.clock.lock;
+  if (t >= lock) return null;
+  if (t < STARTUP.testEnd) {
+    // Segment test: digit k turns on at k × sweepStep (frame 0 already shows the first 8).
+    const n = Math.min(4, Math.floor(t / STARTUP.sweepStep + 1e-6) + 1);
+    const full = n >= 4;
+    return { digits: '8888'.slice(0, n).padEnd(4, ' '), lit: full ? 1.2 : 0.95, colon: t >= 2 * STARTUP.sweepStep ? 1 : 0 };
+  }
+  if (t < STARTUP.blinkEnd) return { digits: '    ', lit: 0, colon: 0 };
+  // 60:00 locks in: a bloom that settles to normal by the lock.
+  const u = (t - STARTUP.blinkEnd) / (lock - STARTUP.blinkEnd);
+  return { digits: '6000', lit: 1 + 0.45 * (1 - u) ** 2, colon: 1 };
+}
+
 export function clockAt(t: number): ClockState & { value: number; red: number } {
   const [r0, r1] = cues.clock.roll;
   let value = displaySeconds(t);
@@ -172,17 +204,21 @@ export function clockAt(t: number): ClockState & { value: number; red: number } 
   if (t >= Z) value = 0;
   const mm = Math.floor(value / 60);
   const ss = value % 60;
-  const digits = `${String(mm).padStart(2, '0')}${String(ss).padStart(2, '0')}`;
-  const activation = clamp(t / cues.clock.lock, 0, 1);
+  let digits = `${String(mm).padStart(2, '0')}${String(ss).padStart(2, '0')}`;
+  // Power-on self-test (deliberate, like a real LED clock): 8s sweep on left → right, a full 88:88
+  // hold, one clean blink to black, then 60:00 locks in with a small bloom. No random flicker.
+  const st = startup(t);
+  if (st) digits = st.digits;
+  const activation = 1;
   // Tick pulse on each displayed second 11–16 (red pulses faintly on the room).
   const tickPulse = t >= 11 && t < Z ? Math.exp(-((t - 11) % 1) * 7) : 0;
-  let lit = 1;
+  let lit = st ? st.lit : 1;
   if (t >= Z) {
     const dt = t - Z;
     lit = dt < 0.05 ? 1 + 0.6 * (dt / 0.05) : dt < cues.clock.dead - Z ? 1.6 * (1 - (dt - 0.05) / (cues.clock.dead - Z - 0.05)) * (Math.floor(dt * 60) % 2 ? 0.55 : 1) : 0;
   }
-  const red = sample(LIGHT.red, t) * (1 + 0.25 * tickPulse) * (t >= Z ? lit / 1.2 : 1);
-  return { digits, lit, activation, rollSmear, colon: 1, value, red };
+  const red = sample(LIGHT.red, t) * (1 + 0.25 * tickPulse) * (t >= Z ? lit / 1.2 : st ? Math.min(1.15, st.lit) * (st.digits.trim().length / 4) : 1);
+  return { digits, lit, activation, rollSmear, colon: st ? st.colon : 1, value, red };
 }
 
 export const lightAt = (t: number) => ({

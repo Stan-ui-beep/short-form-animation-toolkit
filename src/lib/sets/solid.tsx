@@ -55,12 +55,14 @@ export function box(P: Projector, L: Lighting, b: BoxSpec): Item[] {
       v3.add(fc, v3.add(v3.mul(a, ha), v3.mul(bb, hb))), v3.add(fc, v3.add(v3.mul(a, -ha), v3.mul(bb, hb))),
       v3.add(fc, v3.add(v3.mul(a, -ha), v3.mul(bb, -hb))), v3.add(fc, v3.add(v3.mul(a, ha), v3.mul(bb, -hb))),
     ];
-    if (corners.some((p) => behind(P, p))) continue;
+    // Faces crossing the lens plane are clipped (not dropped), so a close camera never makes them pop.
+    const nBehind = corners.filter((p) => behind(P, p)).length;
+    if (nBehind === 4) continue;
     const base = b.faceColor?.[name] ?? b.color;
     const fill = lit(base, L(fc, n));
     out.push({
       depth: P(fc).depth,
-      el: <polygon key={`${b.key}${name}`} points={P.poly(corners)} fill={fill} stroke={b.stroke ?? fill} strokeWidth={0.6} strokeLinejoin="round" />,
+      el: <polygon key={`${b.key}${name}`} points={nBehind ? P.polyClip(corners) : P.poly(corners)} fill={fill} stroke={b.stroke ?? fill} strokeWidth={0.6} strokeLinejoin="round" />,
     });
   }
   return out;

@@ -55,19 +55,27 @@ function burst(t0, dur, { gain = 0.2, f = 2000, q = 1, type = 'bp', pan = 0, see
   }
 }
 
-// ---- 0.00 Activation: sub thump + segment buzz that flickers on with the digits ------------------
+// ---- 0.00 Power-on self-test, in step with the picture (timeline.ts STARTUP): four relay clicks as
+// the 8s sweep on (0, 25, 50, 75 ms), a segment buzz under the full 88:88, a hard cut on the blink
+// (0.183), then 60:00 locks in (0.217) on a deep electrical thump. -------------------------------
 {
-  render(dry, 0, 0.9, (t) => {
+  const SWEEP = 0.025, TEST_END = 0.183, LOCK = 0.217;
+  [0, 1, 2, 3].forEach((k) => {
+    const t0 = k * SWEEP;
+    render(dry, t0, 0.03, (t) => (Math.sin(TAU * (2600 - 300 * k) * t) * 0.7 + Math.sin(TAU * 190 * t) * 0.5) * Math.min(1, t / 0.0005) * expDecay(t, 0.004), { gain: 0.12 + 0.02 * k, pan: -0.3 + 0.2 * k });
+  });
+  const n = noise(11);
+  const bp = biquad('bp', 2400, 2);
+  render(dry, 0, TEST_END, (t) => {
+    const amount = Math.min(1, (t + 0.001) / (4 * SWEEP)); // more segments → more buzz
+    const buzz = Math.sign(Math.sin(TAU * 120 * t)) * 0.5 + bp(n()) * 0.6;
+    return buzz * amount * Math.min(1, t / 0.002) * Math.min(1, (TEST_END - t) / 0.002);
+  }, { gain: 0.09 });
+  render(dry, LOCK, 0.9, (t) => {
     const f = 62 * (1 + 0.6 * Math.exp(-t / 0.03));
     return Math.sin(TAU * f * t) * Math.min(1, t / 0.002) * expDecay(t, 0.22);
   }, { gain: 0.62 });
-  const n = noise(11);
-  const bp = biquad('bp', 2400, 2);
-  render(dry, 0, 0.42, (t) => {
-    const gate = Math.floor(t * 40) % 3 === 0 && t < 0.24 ? 0.25 : 1;
-    const buzz = Math.sign(Math.sin(TAU * 120 * t)) * 0.5 + bp(n()) * 0.6;
-    return buzz * gate * (t < 0.3 ? 1 : expDecay(t - 0.3, 0.03)) * Math.min(1, t / 0.002);
-  }, { gain: 0.1 });
+  render(dry, LOCK, 0.03, (t) => Math.sin(TAU * 1500 * t) * expDecay(t, 0.003), { gain: 0.1 });
 }
 
 // ---- Clock hum 0.30 → 16.00: low, tonal, slightly unstable; grows a little as the room darkens ---
@@ -136,6 +144,9 @@ render(dry, FX.phoneLift, 0.04, (t) => Math.sin(TAU * 520 * t) * expDecay(t, 0.0
 FX.taps.forEach((t, i) => burst(t, 0.03, { gain: 0.05, f: 1400, q: 1.2, tau: 0.004, seed: 25 + i }));
 // finger taps on the desk (10.2, 10.35)
 FX.deskTaps.forEach((t, i) => render(dry, t, 0.08, (x) => (Math.sin(TAU * 240 * x) + 0.4 * Math.sin(TAU * 610 * x)) * expDecay(x, 0.018), { gain: 0.12, pan: -0.1 + 0.05 * i }));
+// both hands slam flat on the desk (12.16): a dull double thud on the wood
+[0, 0.012].forEach((dt, i) => render(dry, FX.slam + dt, 0.25, (x) => (Math.sin(TAU * (95 + 60 * Math.exp(-x / 0.01)) * x) + 0.35 * Math.sin(TAU * 310 * x)) * Math.min(1, x / 0.001) * expDecay(x, 0.05), { gain: 0.36, pan: i ? 0.12 : -0.12 }));
+burst(FX.slam, 0.06, { gain: 0.08, f: 1600, q: 0.8, tau: 0.012, seed: 26, wet: 0.3 });
 // pencil snatch (13.55) and chair scraped in (13.70)
 burst(FX.snatch, 0.08, { gain: 0.2, f: 2400, q: 1, tau: 0.02, seed: 27, wet: 0.25 });
 render(dry, FX.snatch + 0.01, 0.05, (t) => Math.sin(TAU * 700 * t) * expDecay(t, 0.01), { gain: 0.08 });

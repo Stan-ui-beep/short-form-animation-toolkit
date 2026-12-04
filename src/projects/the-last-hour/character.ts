@@ -35,61 +35,102 @@ const handForTip = (y: number): Partial<Pose3> => {
 const P = poseKeys<Pose3>(BASE,
   [0, {}],
   [2.95, {}],
-  // 2A — reach for the pencil, stop short, hover.
-  [3.35, { rhx: -86, rhy: 240, rhz: 408, lean: 12, nod: 28, rFlare: 0.35 }, ease.out],
-  [3.62, { rhx: -84, rhy: 237, rhz: 410 }, ease.inOutSine],
-  // …nudge the pencil parallel instead.
-  [3.78, { rhx: -74, rhy: 215, rhz: 430 }, ease.inOut],
-  [3.95, { rhx: -82, rhy: 215, rhz: 426 }, ease.inOutSine],
-  // Square the paper with both hands (an unnecessary adjustment).
-  [4.08, { lhx: 56, lhy: 214, lhz: 430, rhx: -56, rhy: 214, rhz: 430, lean: 13, nod: 30 }, ease.inOut],
-  [4.32, { lhx: 54, lhz: 424, rhx: -54, rhz: 424 }, ease.inOutSine],
-  [4.5, { lhx: 55, lhz: 428, rhx: -55, rhz: 428 }, ease.inOutSine],
-  [4.68, {}],
-  // 2B — withdraw and lean back (creak 4.75).
-  [5.02, { lean: -12, pz: 266, nod: 14, lhx: 30, lhy: 222, lhz: 306, rhx: -30, rhy: 222, rhz: 306, lfz: 392, rfz: 392, rFlare: 0.15, lFlare: 0.15 }, ease.inOut],
-  [5.1, {}],
-  // …the hand comes back, passes the pencil, takes the phone.
-  [5.22, { rhx: -90, rhy: 244, rhz: 414, lean: -6, nod: 22, rFlare: 0.3 }, ease.inOut],
+  // 2A — he reaches for the pencil, stops short with the hand hovering over it…
+  [3.3, { rhx: -88, rhy: 238, rhz: 414, lean: 14, nod: 30, rFlare: 0.35 }, ease.out],
+  [3.48, { rhx: -87, rhy: 236, rhz: 416 }, ease.inOutSine],
+  // …recoils: the hand snaps back to his chest, the head turns away from the paper.
+  [3.62, { rhx: -40, rhy: 262, rhz: 352, lean: 4, nod: 12, headTurn: -26, rFlare: 0.15 }, ease.out],
+  // …then fidgets instead: flicks the pencil parallel (3.80).
+  [3.76, { rhx: -76, rhy: 214, rhz: 432, headTurn: -6, nod: 26, lean: 12 }, ease.inOut],
+  [3.92, { rhx: -84, rhy: 216, rhz: 426 }, ease.inOutSine],
+  // Squares the paper with both hands (fussing, 4.10) — two little taps of alignment.
+  [4.08, { lhx: 56, lhy: 214, lhz: 432, rhx: -56, rhy: 214, rhz: 432, lean: 14, nod: 32, headTurn: 0 }, ease.inOut],
+  [4.24, { lhx: 53, lhz: 422, rhx: -53, rhz: 422 }, ease.inOutSine],
+  [4.36, { lhx: 55, lhz: 428, rhx: -55, rhz: 428 }, ease.inOutSine],
+  [4.5, {}],
+  // 2B — pushes away and leans right back, hands behind the head (creak 4.75; see BEHIND_HEAD).
+  [4.95, { lean: -16, pz: 268, nod: 6, lfz: 400, rfz: 400, lFlare: 0.15, rFlare: 0.15, lhx: 26, lhy: 300, lhz: 300, rhx: -26, rhy: 300, rhz: 300 }, ease.inOut],
+  [5.08, {}],
+  // …the right hand drops past the pencil and takes the phone instead.
+  [5.2, { rhx: -96, rhy: 244, rhz: 410, lean: -8, nod: 20, rFlare: 0.3 }, ease.inOut],
   [5.3, { rhx: -160, rhy: 216, rhz: 410 }, ease.inOutSine],
-  [5.58, { rhx: -26, rhy: 262, rhz: 338, lean: -14, nod: 36, rFlare: 0.1 }, ease.inOut],
-  [6.99, { rhx: -24, rhy: 263, rhz: 339 }, ease.linear],
-  // 3A — 45:00: slumped lower, legs out, still on the phone (pose changes on the cut).
-  [7.0, { lean: -22, pz: 282, py: 134, nod: 40, rhx: -22, rhy: 252, rhz: 346, lhx: 26, lhy: 214, lhz: 318, lfz: 455, rfz: 455, lfx: 40, rfx: -36 }, ease.hold],
-  [8.3, { rhy: 251 }, ease.linear],
+  // 2C — turned away from the desk, slumped, phone up at his face.
+  [5.62, { rhx: -40, rhy: 262, rhz: 330, lhx: 20, lhy: 214, lhz: 316, lean: -14, nod: 34, twist: -22, headTurn: -8, rFlare: 0.1 }, ease.inOut],
+  [6.99, { rhx: -38, rhy: 263, rhz: 331 }, ease.linear],
+  // 3A — 45:00: sprawled, legs out to the side, upper body turned away from the paper.
+  [7.0, { lean: -24, pz: 284, py: 132, nod: 40, twist: -32, headTurn: -6, rhx: -46, rhy: 254, rhz: 338, lhx: 12, lhy: 210, lhz: 306, lfz: 450, rfz: 440, lfx: -6, rfx: -84 }, ease.hold],
+  [8.3, { rhy: 253 }, ease.linear],
   // 8.30 time-lapse: 6-frame pose blend — phone face-down, chin on hand, staring at the paper.
-  [8.4, { lean: 22, pz: 258, py: 140, nod: 16, lhx: 8, lhy: 252, lhz: 352, lFlare: 0.05, rhx: -48, rhy: 217, rhz: 392, rFlare: 0.2, lfz: 374, rfz: 374, lfx: 30, rfx: -30 }, ease.inOut],
-  [9.0, { nod: 18 }, ease.inOutSine],
-  [9.35, { nod: 26, lhy: 250 }, ease.inOutSine],
-  [9.59, { nod: 22 }, ease.inOutSine],
-  // 3B — 05:00: head tipped back, staring into nothing (pose on the cut).
-  [9.6, { lean: -10, pz: 268, nod: -36, lhx: 60, lhy: 214, lhz: 364, lFlare: 0.25, rhx: -54, rhy: 214, rhz: 372 }, ease.hold],
+  [8.4, { lean: 22, pz: 258, py: 140, nod: 16, twist: 0, headTurn: 0, lhx: 8, lhy: 252, lhz: 352, lFlare: 0.05, rhx: -48, rhy: 217, rhz: 392, rFlare: 0.2, lfz: 374, rfz: 374, lfx: 30, rfx: -30 }, ease.inOut],
+  // …the right hand creeps toward the pencil once more…
+  [8.85, {}],
+  [9.2, { rhx: -82, rhy: 226, rhz: 418, nod: 20, rFlare: 0.3 }, ease.inOutSine],
+  [9.32, { rhx: -84, rhy: 225, rhz: 419 }, ease.linear],
+  // …and gives up: hand back, a sigh (shoulders up, then down).
+  [9.48, { rhx: -50, rhy: 217, rhz: 390, shrug: 7, nod: 24 }, ease.inOut],
+  [9.59, { shrug: 0 }, ease.inOutSine],
+  // 3B — 05:00: leaned back, one hand behind the head, staring at the ceiling; the left hand drums.
+  [9.6, { lean: -14, pz: 270, nod: -36, lhx: 62, lhy: 210, lhz: 368, lFlare: 0.25, rhx: -26, rhy: 300, rhz: 300, rFlare: 0.4 }, ease.hold],
   [10.99, { nod: -38 }, ease.linear],
-  // 4A — 00:05, beep: he stops (11.00), then turns toward the clock over his right shoulder.
-  [11.15, {}],
-  [11.55, { twist: -38, headTurn: -72, nod: -26, lean: -4, roll: -3 }, ease.out],
-  [11.94, { headTurn: -74, nod: -28 }, ease.linear],
-  // 4C — bolt upright, shoulders tense.
-  [12.0, {}],
-  [12.18, { twist: 0, headTurn: 0, lean: 6, pz: 258, nod: 4, roll: 0, shrug: 12, lhx: 48, lhy: 217, lhz: 386, rhx: -48, rhy: 217, rhz: 386, lFlare: 0.05, rFlare: 0.05 }, ease.out],
-  [12.5, {}],
-  // …looks down at the blank paper; frozen dread.
-  [12.75, { nod: 36, lean: 12 }, ease.inOut],
-  [13.3, { nod: 37 }, ease.linear],
-  // …snatches the pencil, pulls the chair in.
-  [13.55, { rhx: -90, rhy: 212, rhz: 426, lean: 18, rFlare: 0.3 }, ease.out],
-  [13.72, { rhx: -50, rhy: 252, rhz: 400 }, ease.out],
-  [13.95, { pz: 280, lean: 24, lfz: 392, rfz: 392, lhx: 64, lhy: 214, lhz: 404, shrug: 10 }, ease.inOut],
+  // 4A — 00:05, beep (11.00): a jolt…
+  [11.05, { shrug: 9, lean: -10 }, ease.out],
+  // …the head whips round toward the clock (leads), the hand leaves the head…
+  [11.2, { headTurn: -58, nod: -18, rhx: -60, rhy: 222, rhz: 360, rFlare: 0.2, lhy: 206 }, ease.out],
+  // …the torso follows, shoulders up to the ears, up off the backrest; overshoot…
+  [11.4, { twist: -36, headTurn: -82, nod: -32, lean: 2, roll: -5, shrug: 17, pz: 262 }, ease.out],
+  // …and settle, rigid.
+  [11.6, { headTurn: -75, nod: -28, roll: -3, shrug: 15 }, ease.inOutSine],
+  [11.94, { headTurn: -76, nod: -29 }, ease.linear],
+  // 4C — the head snaps back first…
+  [12.04, { headTurn: -10, twist: -24, nod: 0 }, ease.out],
+  // …the body follows: bolt upright, both hands slam flat on the desk (12.16).
+  [12.16, { twist: 0, headTurn: 0, lean: 12, pz: 258, nod: 10, roll: 0, shrug: 18, lhx: 54, lhy: 205, lhz: 400, rhx: -54, rhy: 205, rhz: 400, lFlare: 0.3, rFlare: 0.3 }, ease.out],
+  [12.3, { lean: 10 }, ease.inOutSine],
+  // …stares down at the blank paper; a small head shake (denial)…
+  [12.6, { nod: 38, lean: 14 }, ease.inOut],
+  [12.78, { headTurn: 8 }, ease.inOutSine],
+  [12.96, { headTurn: -8 }, ease.inOutSine],
+  [13.12, { headTurn: 5 }, ease.inOutSine],
+  [13.28, { headTurn: 0 }, ease.inOutSine],
+  // …a breath of anticipation (pulls back, hand lifts)…
+  [13.45, { lean: 6, nod: 30, rhx: -60, rhy: 236, rhz: 392, rFlare: 0.35 }, ease.inOut],
+  // …snatches the pencil (13.55), pulls the chair in (13.70) and hunches over the paper.
+  [13.55, { rhx: -90, rhy: 212, rhz: 428, lean: 20, nod: 36, rFlare: 0.3 }, ease.out],
+  [13.7, { rhx: -48, rhy: 254, rhz: 400, lean: 26 }, ease.out],
+  [13.95, { pz: 280, lean: 28, lfz: 392, rfz: 392, lhx: 64, lhy: 205, lhz: 404, shrug: 12 }, ease.inOut],
   // 5A/5B — leans over the paper; the hand follows the pencil point (TIP_Y) down.
-  [14.6, { lean: 32, nod: 42, pz: 282, ...handForTip(PAPER_TOP + 24) }, ease.inOut],
+  [14.6, { lean: 33, nod: 44, pz: 282, shrug: 10, ...handForTip(PAPER_TOP + 24) }, ease.inOut],
 );
 
 /** Breathing and small tremors; all fade to exactly zero before the freeze. */
 function liveOffsets(t: number): Partial<Pose3> {
   const fade = 1 - clamp((t - 15.2) / 0.7, 0, 1);
-  const breath = Math.sin((t / 3.6) * Math.PI * 2) * fade;
+  const calm = 1 - clamp((t - 11.0) / 0.2, 0, 1);
+  const breath = Math.sin((t / 3.6) * Math.PI * 2) * fade * calm;
+  // After the beep: quick, shallow panic breathing (≈3 per second) plus a tremor.
+  const panic = clamp((t - 12.2) / 0.4, 0, 1) * fade;
+  const pant = Math.sin((t - 12.2) * Math.PI * 2 * 3.1) * panic;
   const tremor = t > 12.9 ? (Math.sin(t * 61) * 0.6 + Math.sin(t * 37 + 1) * 0.5) * fade : 0;
-  return { lean: 0.7 * breath, shrug: 0.9 * breath + 0.6 * tremor };
+  return { lean: 0.7 * breath + 0.5 * pant, shrug: 0.9 * breath + 2.2 * pant + 0.6 * tremor };
+}
+
+/** Hands clasped behind the head: blend weight per hand (0 = pose keys, 1 = behind the head). */
+const BEHIND_L = keys([0, 0], [4.62, 0], [4.95, 1, ease.inOut], [5.08, 1], [5.18, 0, ease.inOut]);
+const BEHIND_R = keys([0, 0], [4.62, 0], [4.95, 1, ease.inOut], [5.06, 1], [5.16, 0, ease.inOut], [9.59, 0], [9.6, 1, ease.hold], [11.0, 1], [11.18, 0, ease.out]);
+function behindHead(p: Pose3, t: number) {
+  const wl = sample(BEHIND_L, t);
+  const wr = sample(BEHIND_R, t);
+  if (wl <= 0 && wr <= 0) return;
+  const b = solveBody(p);
+  const back = v3.mul(b.headDir, -24);
+  const yawL: Vec3 = (() => { const y = ((p.yaw + p.twist) * Math.PI) / 180; return [Math.cos(y), 0, -Math.sin(y)]; })();
+  const at = (side: 1 | -1) => v3.add(v3.add(v3.add(b.head, back), v3.mul(yawL, side * 30)), [0, -8, 0]);
+  const l = at(1);
+  const r = at(-1);
+  p.lhx = mix(p.lhx, l[0], wl); p.lhy = mix(p.lhy, l[1], wl); p.lhz = mix(p.lhz, l[2], wl);
+  p.rhx = mix(p.rhx, r[0], wr); p.rhy = mix(p.rhy, r[1], wr); p.rhz = mix(p.rhz, r[2], wr);
+  p.lFlare = mix(p.lFlare, 1, wl);
+  p.rFlare = mix(p.rFlare, 1, wr);
 }
 
 export function poseAt(tIn: number): Pose3 {
@@ -104,12 +145,13 @@ export function poseAt(tIn: number): Pose3 {
     p.rhy = mix(p.rhy, h.rhy!, u);
     p.rhz = mix(p.rhz, h.rhz!, u);
   }
+  behindHead(p, t);
   const o = liveOffsets(t);
   p.lean += o.lean ?? 0;
   p.shrug += o.shrug ?? 0;
   // Phone-scroll thumb flicks (5.9, 6.3, 6.6) and desk taps (10.2, 10.35) move the hand slightly.
   for (const tt of CUES.sfx.taps) p.rhy += 2.5 * Math.exp(-(((t - tt) / 0.05) ** 2));
-  for (const tt of CUES.sfx.deskTaps) p.rhy += 7 * Math.exp(-(((t - tt + 0.06) / 0.05) ** 2));
+  for (const tt of CUES.sfx.deskTaps) p.lhy += 7 * Math.exp(-(((t - tt + 0.06) / 0.05) ** 2));
   return p;
 }
 

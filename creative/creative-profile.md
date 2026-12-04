@@ -84,6 +84,12 @@ _Add dated notes tied to a project folder._
   clock clearly visible and place the message so it obstructs none of them; after the countdown hits
   zero the character stays completely motionless (no recovery gesture, no breathing); the pencil never
   touches the paper; the dark ending as storyboarded. (Video-specific; not yet standing rules.)
+- 2026-12-04 · `projects/2026-12-04-the-last-hour` — Gate C on preview v1: story, atmosphere and
+  concept approved; asked for a deliberate (not glitch-like) clock startup, clearer and more
+  expressive avoidance acting, a stronger, less rigid realisation, a readable pencil/paper gap that is
+  not compromised to fit the clock in the same shot, and a closer final shot with a more readable
+  message. (Video-specific. Expressive acting and readability of the key image have now come up in
+  The Elevator and The Last Hour; a candidate strong preference if repeated.)
 
 ## Open questions
 _Add unresolved creative or technical decisions._

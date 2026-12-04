@@ -64,7 +64,7 @@ export function lastHourChecks() {
       return q.x >= 0 && q.x <= 1080 && q.y >= 0 && q.y <= 1920;
     }).length;
     const st = clockAt(t);
-    if (inFrame < 3 || st.lit < 0.3 || st.activation < 1 || st.rollSmear > 0) continue;
+    if (t < cues.clock.lock || inFrame < 3 || st.lit < 0.3 || st.rollSmear > 0) continue; // startup self-test (88:88) excluded
     const v = `${st.digits.slice(0, 2)}:${st.digits.slice(2)}`;
     if (seen[seen.length - 1] !== v) seen.push(v);
   }
@@ -81,12 +81,13 @@ export function lastHourChecks() {
   const fig = box([bd.head, bd.neck, bd.pelvis, bd.lArm.b, bd.lArm.c, bd.rArm.b, bd.rArm.c, bd.lLeg.b, bd.lLeg.c, bd.rLeg.b, bd.rLeg.c], (i) => (i === 0 ? RIG.headR : RIG.limb / 2 + 2));
   const paper = box([[PAPER.c[0] - PAPER.w / 2, 201, PAPER.c[2] - PAPER.d / 2], [PAPER.c[0] + PAPER.w / 2, 201, PAPER.c[2] + PAPER.d / 2]]);
   const clock = box([[-hw.w / 2, CLOCK.c[1] - hw.h / 2, 30], [hw.w / 2, CLOCK.c[1] + hw.h / 2, 30]]);
-  // Text block: left 90, top MESSAGE.top, two lines; width bounded generously (13 chars × 0.68 em).
-  const msg = { x0: 90, y0: MESSAGE.top, x1: 90 + 13 * 0.68 * MESSAGE.size, y1: MESSAGE.top + 2 * MESSAGE.size * MESSAGE.lineH };
+  // Text block: centred, top MESSAGE.top, two lines; width bounded generously (13 chars × 0.68 em).
+  const mw = 13 * 0.68 * MESSAGE.size;
+  const msg = { x0: 540 - mw / 2, y0: MESSAGE.top, x1: 540 + mw / 2, y1: MESSAGE.top + 2 * MESSAGE.size * MESSAGE.lineH };
   const hit = (r: typeof msg) => !(r.x1 < msg.x0 || r.x0 > msg.x1 || r.y1 < msg.y0 || r.y0 > msg.y1);
   return {
     minGap, minGapT, gap16, finalGap: FINAL_GAP, gapPx, moving,
     seen, overlaps: { figure: hit(fig), paper: hit(paper), clock: hit(clock) },
-    clearance: { figureBottom: Math.round(fig.y1), paperBottom: Math.round(paper.y1), clockBottom: Math.round(clock.y1), messageTop: msg.y0, messageBottom: Math.round(msg.y1) },
+    clearance: { figureTop: Math.round(fig.y0), figureBottom: Math.round(fig.y1), paperBottom: Math.round(paper.y1), clockBottom: Math.round(clock.y1), messageTop: msg.y0, messageBottom: Math.round(msg.y1) },
   };
 }
