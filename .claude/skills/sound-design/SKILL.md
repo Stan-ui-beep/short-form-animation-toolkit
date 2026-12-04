@@ -33,6 +33,12 @@ For each scene specify:
 Use silence or reduced instrumentation intentionally before a major reveal.
 Avoid excessive whooshes, impacts and constant bass hits.
 
+### Typography cues (when used)
+Information graphics may get very quiet, designed accents: a soft tick as a counter settles, or a
+faint airy tone as a title tracks in. Sync each one to the same cue time as the graphic. Use them
+sparingly; most text should enter silently. Never put a sound on every label or digit change, and keep
+these accents below the story's key sound effects.
+
 ## Mix and export
 - Keep headroom; avoid clipping.
 - Ensure music and effects are balanced.

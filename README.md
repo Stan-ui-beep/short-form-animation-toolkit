@@ -29,7 +29,9 @@ npm run still   -- <CompositionId> out/<id>.png --frame=<n>
 
 ```text
 src/index.ts, src/Root.tsx   # Remotion entry and composition registry
-src/lib/                     # shared tokens and, later, reusable rig/camera/scene parts
+src/lib/                     # shared tokens, rig, camera, fx and typography components
+src/projects/_reference/     # reference compositions (e.g. TypographySpecimen), not story videos
+public/fonts/               # bundled OFL display font (Chakra Petch) for information typography
 projects/YYYY-MM-DD-slug/    # brief, concept, storyboard, assets-used, review notes per video
 templates/                   # brief and storyboard templates
 creative/creative-profile.md # durable creative preferences

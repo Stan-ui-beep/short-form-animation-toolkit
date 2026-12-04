@@ -35,6 +35,17 @@ description: Render, inspect and validate short vertical animation exports and t
 - No logo, watermark, channel name or unwanted title appears.
 - No accidental blank frames, flicker or one-frame pops.
 
+## Typography QC (when titles, labels or statistics are used)
+- Text exactly matches the approved Typography plan; no spelling errors.
+- No text is below 30 px at 1080×1920, and it is legible on the half-size preview.
+- All text is inside the safe margins and never overlaps the character or the key action. Check
+  stills at each element's entry, hold and exit.
+- Minimum holds are met; counters and progress bars land on their exact final values on the event
+  frame.
+- At most 3 elements at once and only one red accent; the final message remains dominant.
+- Every number is story-internal or traces to a recorded user-supplied source.
+- The display font actually rendered (it is not a fallback). Compare against the specimen if unsure.
+
 ## Audio QC checklist
 - No speech or narration.
 - Music matches the emotional direction.

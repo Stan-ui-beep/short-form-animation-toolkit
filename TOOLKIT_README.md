@@ -14,6 +14,7 @@ templates, and production conventions for Claude Code.
 - `.claude/skills/render-quality/SKILL.md` — exports, checks and render troubleshooting.
 - `.claude/skills/production-management/SKILL.md` — approvals, batch planning and revisions.
 - `.claude/skills/creative-memory/SKILL.md` — maintain an editable creative preference profile.
+- `.claude/skills/motion-typography/SKILL.md` — optional titles, object labels and statistics (no subtitles).
 - `templates/video-brief.md` — reusable brief for each video.
 - `templates/storyboard.md` — reusable storyboard layout.
 

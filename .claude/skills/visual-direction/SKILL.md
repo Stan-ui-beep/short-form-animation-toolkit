@@ -40,6 +40,17 @@ Do not add depth effects merely for decoration. Camera movement must reinforce s
 - Keep the final message inside safe margins and avoid placing it over busy action.
 - Avoid clutter and unnecessary props.
 - Use deliberate silhouette staging; viewers must understand who is acting on whom.
+- When information typography is used, leave planned negative space for it in the layout. Text
+  never overlaps the character or the key action.
+
+## Information typography (optional layer)
+Titles, object labels and statistics follow the `motion-typography` skill. That skill holds the
+tokens, the font (Chakra Petch), layout and motion rules. In summary:
+- minimalist uppercase, geometric sans, white or soft grey on dark, wide tracking;
+- thin 2 px grey connectors with a small dot or tick, no panels, boxes or icons;
+- red on at most one element at a time (the key number, the goal);
+- the character and the action remain visually dominant, and the final message remains the hero;
+- some beats are always text-free.
 
 ## Motion direction
 Character movement should communicate intention:
