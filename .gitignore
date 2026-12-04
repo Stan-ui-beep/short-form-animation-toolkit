@@ -1,0 +1,60 @@
+# --- Dependencies ---
+node_modules/
+.pnpm-store/
+
+# --- Remotion / build output ---
+out/
+dist/
+build/
+.remotion/
+*.tsbuildinfo
+
+# --- Rendered video and frames (keep renders out of Git; see CLAUDE.md §14) ---
+renders/
+projects/*/renders/
+*.mp4
+*.mov
+*.webm
+*.mkv
+*.gif
+frames/
+*.png.tmp
+
+# --- Audio media (licensed or large; record source/licence in assets-used.md instead).
+#     To commit a small, cleared, project-generated file on purpose: git add -f <file>
+*.wav
+*.mp3
+*.aac
+*.m4a
+*.flac
+*.ogg
+*.aiff
+
+# --- Large binary / 3D source files ---
+*.blend
+*.blend1
+*.psd
+*.zip
+
+# --- Secrets and local config ---
+.env
+.env.*
+!.env.example
+.claude/settings.local.json
+
+# --- Logs and caches ---
+npm-debug.log*
+yarn-debug.log*
+yarn-error.log*
+pnpm-debug.log*
+*.log
+.cache/
+.eslintcache
+tmp/
+
+# --- OS / editor ---
+.DS_Store
+Thumbs.db
+.vscode/
+.idea/
+*.swp

@@ -20,7 +20,8 @@ Never mark a video approved without explicit user approval.
 
 ## Approval gates
 1. Concept: wait for user approval.
-2. Storyboard: wait for user approval.
+2. Storyboard: wait for user approval. The camera plan (shot list) and the Typography plan (or "final message only") is approved as
+   part of the storyboard; adding, removing or rewording on-screen text later is a change that needs approval.
 3. Production: proceed after storyboard approval.
 4. Final review: deliver preview/export and wait for user approval.
 5. Revisions: propose changes and wait for approval before implementing them.
@@ -37,12 +38,15 @@ Preserve all unaffected work.
 
 ## Per-video records
 Maintain:
-- brief.md
+- brief.md (including graphic mode and "Supplied facts & sources" for any real-world number)
 - concept.md
 - storyboard.md
 - assets-used.md
 - review-notes.md
 - publishing-copy.md
+
+An existing video does not get the motion-typography system unless the user asks for it on
+that video.
 
 ## Publishing preparation
 Prepare Instagram caption, YouTube Shorts title/description and relevant hashtags.

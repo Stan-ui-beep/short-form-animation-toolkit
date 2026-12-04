@@ -11,6 +11,8 @@
 - Any required visual elements:
 - Any elements to avoid:
 - Preferred final message (optional):
+- Graphic mode (optional): pure cinematic / light information / information-led
+- Supplied facts & sources (required for any real-world number shown on screen):
 - Reference assets (optional):
 
 ## Constraints

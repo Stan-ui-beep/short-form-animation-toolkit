@@ -31,10 +31,31 @@ There is no spoken narration and no character dialogue.
 - The characters remain clean, readable and visually dominant.
 - Avoid clutter, colourful cartoon styling, glossy toy aesthetics and excessive visual effects.
 
+### Dynamic cinematography (core rule, added 2026-12-04)
+- The camera must not stay locked at the same angle, framing or distance for a whole video, unless
+  the creative direction deliberately calls for it and that choice is approved in the camera plan.
+  Direct every video as a cinematic sequence of motivated shots.
+- Before animating, write a camera plan for every scene: shot size, angle, movement and transition,
+  each with a story reason. It is part of the Gate B storyboard.
+- Change framing on new emotional or narrative beats. Use close-ups for key actions and details, wide
+  shots for scale and isolation, and low/high angles for power or vulnerability. Track moving
+  characters. Use slow push-ins for tension or realisation and pull-backs to reveal. Make shot
+  transitions deliberate.
+- Movement is smooth and intentional, with no excessive shake, random zooms or angle changes for
+  their own sake. Keep character proportions, spatial continuity and screen direction consistent.
+  Text stays readable and correctly placed in every shot.
+- Applies to new videos. An approved existing video changes only on explicit request.
+- Camera-direction skill: `.claude/skills/cinematography/SKILL.md`. It covers shot planning, shot
+  sizes, angles and views, moves, transitions, depth parallax and continuity, and coordination with
+  character animation and typography. Implementation: `src/lib/camera`.
+
 ### Story and typography
 - Default language: English.
 - No narration, dialogue, subtitles or explanatory paragraphs.
 - Minimal on-screen text. The story should be understood through visual action.
+- Optional motion typography (titles, object labels, statistics) may be used where it adds meaning,
+  per `.claude/skills/motion-typography/SKILL.md`: planned in the storyboard, never subtitles or
+  captions, never invented statistics, with text-free beats. The final message stays the main text.
 - End with one short, direct, powerful sentence tailored to the story.
 - No logo, watermark, channel name, title card or branded outro.
 - Do not reuse the example closing line as a default. Write a fresh line for each story.
@@ -128,7 +149,7 @@ Provide a timecoded scene plan with:
 - duration and action,
 - character positions and body language,
 - environment and props,
-- camera framing/movement,
+- camera plan per scene: shot size, angle, movement, transition and the story reason for each,
 - lighting and red accent placement,
 - transition,
 - music and sound-effect cues,
@@ -178,6 +199,8 @@ Prefer the simplest maintainable code-based pipeline:
 - Remotion + React for composition and deterministic rendering.
 - SVG/CSS/Canvas for character rigs, vector scenes, particles and effects.
 - Layered transforms, parallax, depth cues and lighting for the 2.5D look.
+- The reusable camera system in `src/lib/camera` (shot framing, angle, orbit, roll, depth-aware
+  parallax, rack focus, tracking, eased moves and cuts) for all camera work.
 - FFmpeg for audio mixdown, encoding and media validation.
 - Blender is optional and should be introduced only for a specific scene requirement.
 
@@ -206,6 +229,8 @@ avoid requiring a powerful local iPad rendering setup.
 - Inspect the actual rendered video, not just the source code.
 - Fix visual defects such as clipping, jitter, accidental pops, inconsistent scale, awkward holds,
   unreadable text, abrupt audio cuts and off-safe-area content.
+- Check camera work on the render: every planned shot appears, frame-difference spikes occur only at
+  planned cuts, subjects never drift out of frame, and screen direction is consistent.
 
 If tools or environment prevent a check, say so explicitly.
 

@@ -25,8 +25,16 @@ Prefer reusable components:
 - `StickFigure` — stable character proportions and pose inputs.
 - `Limb` / joint helpers — consistent joint and limb rendering.
 - `SceneEnvironment` — background, floor, depth planes and lighting.
-- `CameraRig` — controlled pan, zoom and parallax.
+- Camera system (`src/lib/camera`): `CameraLayer` per depth plane; `frameShot` for shot sizes and
+  angles; `cameraAt` for shot lists with cut, move and dip transitions; `tracking` for follow shots;
+  `viewYaw` for orbit-consistent character yaw; `projectToScreen` and `unproject` for placing
+  labels and props. Implement the storyboard's camera plan as a `Shot[]` list; see the
+  `cinematography` skill.
 - `TextReveal` — restrained final-message reveal.
+- `Title`, `Label`, `Stat`, `ProgressBar` (`src/lib/typography`) — information typography; see the
+  `motion-typography` skill. Tokens live in `tokens.ts`; fonts load via `ensureDisplayFont`.
+- `projectToScreen` (`CameraRig.tsx`) — pins screen-space labels to world-space objects through
+  camera moves. Render typography outside the camera transform so it stays crisp.
 - `SoundCue` — frame-aligned sound placement where supported.
 - `VideoComposition` — combines the timecoded storyboard.
 
@@ -40,6 +48,10 @@ Keep reusable animation primitives separate from story-specific scene code.
 - Include anticipation, impact and follow-through where they help readability.
 - Ensure all motion begins and ends cleanly within the composition.
 - Avoid sudden one-frame pops, unintended clipping and inconsistent character scale.
+
+## Typography timing
+Drive typography `start`, `end` and `countStart` times from the same cue constants or `cues.json` as
+the animation and sound. Counters must reach their exact final value on the event frame.
 
 ## 2.5D
 Use layered depth, perspective scaling, parallax, cast shadows, gradients and camera transforms.
