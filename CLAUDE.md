@@ -32,8 +32,9 @@ There is no spoken narration and no character dialogue.
 - Avoid clutter, colourful cartoon styling, glossy toy aesthetics and excessive visual effects.
 
 ### Dynamic cinematography (core rule, added 2026-12-04)
-- The camera must not stay locked at the same angle, framing or distance for a whole video. Direct
-  every video as a cinematic sequence of motivated shots.
+- The camera must not stay locked at the same angle, framing or distance for a whole video, unless
+  the creative direction deliberately calls for it and that choice is approved in the camera plan.
+  Direct every video as a cinematic sequence of motivated shots.
 - Before animating, write a camera plan for every scene: shot size, angle, movement and transition,
   each with a story reason. It is part of the Gate B storyboard.
 - Change framing on new emotional or narrative beats. Use close-ups for key actions and details, wide
@@ -44,7 +45,9 @@ There is no spoken narration and no character dialogue.
   their own sake. Keep character proportions, spatial continuity and screen direction consistent.
   Text stays readable and correctly placed in every shot.
 - Applies to new videos. An approved existing video changes only on explicit request.
-- Details: `.claude/skills/cinematography/SKILL.md`. Implementation: `src/lib/camera`.
+- Camera-direction skill: `.claude/skills/cinematography/SKILL.md`. It covers shot planning, shot
+  sizes, angles and views, moves, transitions, depth parallax and continuity, and coordination with
+  character animation and typography. Implementation: `src/lib/camera`.
 
 ### Story and typography
 - Default language: English.

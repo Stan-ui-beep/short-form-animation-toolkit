@@ -1,13 +1,14 @@
 ---
 name: cinematography
-description: Plan and implement dynamic, motivated camera work (shot sizes, angles, moves, cuts, depth) for the 2.5D stickman videos using the reusable Remotion camera system.
+description: Camera direction for every storyboard and render. Covers shot planning, shot sizes, angles and views, dolly/track/pan/tilt/orbit moves, transitions between beats, depth parallax and continuity, and coordination with character animation and typography, using the reusable Remotion camera system.
 ---
 
 # Dynamic Cinematography
 
 Core rule (user, 2026-12-04): **the camera never stays locked at one angle, framing or distance for a
-whole video.** Treat every video as a directed cinematic sequence. Every camera decision must
-support the story. This applies to future videos. Existing videos (e.g. Never Locked, approved as one
+whole video,** unless the creative direction deliberately calls for it. That exception must be
+proposed in the camera plan with its reason and approved at Gate B. It is never a default.
+Treat every video as a directed cinematic sequence. Every camera decision must support the story. This applies to future videos. Existing videos (e.g. Never Locked, approved as one
 continuous shot) change only if the user asks.
 
 ## Workflow
@@ -32,8 +33,16 @@ continuous shot) change only if the user asks.
 | `extremeCloseUp` | a detail via `point` | the key object or action: a hand, a handle, a coin |
 
 **Angles** (`angle`): `eye` 0 · `high` +10 (vulnerable, small, observed) · `low` −10 (power, threat,
-aspiration) · `birdsEye` +18 · `worms` −16. **Side profile / three-quarter** come from the
-character's yaw. **Orbit** swings the camera around the subject (`orbit`, with `viewYaw` keeping
+aspiration) · `birdsEye` +18 · `worms` −16.
+
+**Views** come from the character's yaw relative to the camera:
+- Side profile (yaw ≈ 0 or 180): direction, travel, confrontation, two figures facing each other.
+- Three-quarter (yaw ≈ 35–60 or 120–145): the most readable emotional view for a faceless head,
+  since the head tilt and the shoulders read clearly.
+- Frontal (yaw ≈ 90): direct address, exposure. Use sparingly.
+- Back view (yaw ≈ −90): what he faces matters more than he does.
+
+ **Orbit** swings the camera around the subject (`orbit`, with `viewYaw` keeping
 the character consistent). **Roll** is a Dutch angle: rare, for unease only, at most ±4°.
 
 **Moves:**
@@ -61,6 +70,16 @@ the character consistent). **Roll** is a Dutch angle: rare, for unease only, at 
 9. The final message gets a stable, readable frame: a hold or a very slow move, with clear negative
    space. The safe area is respected in every shot.
 
+## Depth-aware parallax
+- Build every set in at least three planes: far (parallax about 0.5–0.7), stage (1) and near
+  (about 1.1–1.4). Characters and anything they touch live on the stage plane, so feet, shadows and
+  props never slide against the floor.
+- Parallax is what makes a move read as 2.5D. A move with no depth difference looks like a flat
+  slide, so pans, tracks and orbits need far- and near-plane elements in frame.
+- Near-plane elements must never cross the subject during a move unless planned (a foreground wipe).
+  Check their path in every shot they appear in.
+- Rack focus moves between planes. Use it only to transfer attention between two meaningful things.
+
 ## Continuity
 - One rig and one scale: shot sizes come from camera zoom only. Never scale a character
   non-uniformly or per shot.
@@ -69,6 +88,35 @@ the character consistent). **Roll** is a Dutch angle: rare, for unease only, at 
 - Positions of props and characters are world coordinates shared by all shots. Use `unproject()` to
   place a prop where a shot needs it, then check it in every other shot.
 - Lighting and the red accent stay consistent across angles.
+
+## Coordinating with character animation
+- Animate the performance in world space first, then cover it with shots. The camera never changes a
+  pose or timing to fit a shot. If a shot needs a different action, change the plan, not the rig.
+- Time camera events to the performance:
+  - Cut on the first frames of a motion (a step, a turn, a reach), not in a hold.
+  - Start a push-in just before the realisation beat and land it as the pose settles.
+  - Start a reveal pull-back after the key action has read.
+- Anticipation and follow-through in the body need room in frame. Do not crop a reach, a stride or a
+  look-up at its extreme. Check the pose extremes against the frame edges.
+- Keep the subject's motion and the camera's motion distinct: when the camera tracks, the character's
+  walk cycle must still read (feet visible in full shots, lead room ahead).
+- In close-ups, small head tilts and shoulder shifts carry the emotion. Keep them subtle and readable,
+  and avoid a moving camera competing with them.
+- Orbits change the apparent yaw: feed the character `viewYaw(yaw, camera)` so body orientation and
+  camera stay consistent.
+
+## Coordinating with typography
+- Plan typography per shot in the same storyboard pass as the camera (see `motion-typography`).
+- Give text a stable frame: let it enter as a move settles, or during a hold or a slow move. Do not
+  start text during a fast move or within about 0.3 s of a cut.
+- Labels attached to world objects follow them through camera moves via `projectToScreen`. Titles
+  and stats are screen-fixed and stay outside the camera layers, so zoom never changes their size.
+- An element that spans a cut must stay readable, inside the safe area and clear of the character in
+  the new framing. Otherwise end it before the cut or re-enter it after.
+- Compose each shot with the text's negative space reserved (thirds, headroom, floor space).
+- The final-message shot is the calmest of the video: a hold or a very slow push, with nothing
+  moving through the text area.
+
 
 ## Camera system (`src/lib/camera`)
 ```ts

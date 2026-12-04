@@ -17,7 +17,7 @@
 - Approval required for concept, storyboard and final video.
 - Never conventional subtitles, dialogue captions or narration transcripts. (user, 2026-12-04)
 - Dynamic cinematography: the camera never stays locked at one angle, framing or distance for a whole
-  video. Every video gets a per-scene camera plan, and every shot change is motivated by the story.
+  video, unless the creative direction deliberately calls for it (approved in the camera plan). Every video gets a per-scene camera plan, and every shot change is motivated by the story.
   (user, 2026-12-04; applies to future videos)
 - Never invent factual statistics; on-screen numbers are story-internal or user-supplied with a
   recorded source. (user, 2026-12-04)
