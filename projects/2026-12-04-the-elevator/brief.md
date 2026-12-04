@@ -29,8 +29,8 @@
 
 ## Technical target (from the brief)
 - Runtime: **18 s** (1080 frames at 60 fps).
-  This is longer than CLAUDE.md's 10–15 s target. It is the user's explicit choice for this video;
-  see the open question in concept.md.
+  This is longer than CLAUDE.md's 10–15 s target. It is approved by the user as a **one-off
+  exception** (2026-12-04); the general rule is unchanged.
 - 9:16, 1080 × 1920, 60 fps, H.264 MP4 with AAC stereo audio.
 - Six shots: The Wait 0–3 · The Waiting Game 3–6 · The Reveal 6–9 · The Decision 9–12 ·
   The Climb 12–15 · The Message 15–18.
@@ -44,7 +44,7 @@
 - Original, project-generated sound only.
 
 ## Approval
-- [ ] Concept approved
+- [x] Concept approved (2026-12-04)
 - [ ] Storyboard approved
 - [ ] Preview approved
 - [ ] Final video approved

@@ -1,6 +1,19 @@
 # Concept — Gate A
 
-**Status:** CONCEPT REVIEW (user-supplied brief, developed 2026-12-04)
+**Status:** CONCEPT APPROVED 2026-12-04 with final decisions → STORYBOARD REVIEW
+
+## Approved decisions (user, 2026-12-04)
+1. **Runtime 18 s**, approved as a one-off exception for this video. The general 10–15 s rule in
+   CLAUDE.md is unchanged.
+2. **Staircase label: ALWAYS OPEN**, with a subtle thin-pointer treatment. EFFORT is not used.
+3. The staircase is **faintly visible in the opening wide**. Its gold light starts barely
+   perceptible and grows stronger from the reveal onward.
+4. **The indicator progression is kept exactly**, and the elevator moving away must be easy to read.
+5. **Ending:** he keeps walking into the warm light. The elevator opens far below onto an empty car,
+   with a distant ding. **He never looks back.**
+6. **The final message is exact:** STOP WAITING. / START CLIMBING.
+7. (Gate B corrections) The final message uses **Inter**. Chakra Petch stays for in-world
+   architectural lettering. The climb is restaged so it is physically convincing.
 
 - **Working title (internal only):** The Elevator
 - **Niche / topic:** Self-improvement: waiting for opportunity versus taking the stairs
@@ -50,18 +63,15 @@ These add detail inside your story; nothing in it is changed.
    reveal is fair. This echoes the Never Locked device, but the staging and multi-shot camera are new.
 3. **Floor indicator story.** It descends, then reverses upward while he waits (fictional).
 4. **Arrival signal.** A ding with the indicator showing G, and the doors opening on an empty, coldly lit car.
-5. **Colour logic.** Red marks the elevator: call button, indicator digits, a thin line on the
-   door seam. Gold marks the stairs and appears only from the reveal onward.
+5. **Colour logic.** Red marks the elevator: call button and indicator digits. Gold marks the
+   stairs: barely perceptible from the opening, then progressively stronger from the reveal onward.
 
 ## Open questions
-1. **Runtime.** CLAUDE.md targets 10–15 s; this brief asks for 18 s. Both platforms accept 18 s.
-   **Recommendation:** keep 18 s as your explicit choice for this video, without changing the general
-   rule. Tell me if you want me to record 18 s as allowed in general.
+1. **Runtime.** Resolved: 18 s, a one-off exception.
 2. **Your detailed six-shot storyboard.** Only the shot titles and timings arrived in the message. I've
    developed the shot details within those boundaries (storyboard.md). If you have a more detailed
    version (a document or image), send it and I'll reconcile it before production.
-3. **Staircase label.** See the Typography plan in storyboard.md. **Recommended:** a thin-pointer label
-   **EFFORT**, which pairs with OPPORTUNITY on the elevator. **Alternative:** ALWAYS OPEN, or no label at all.
+3. **Staircase label.** Resolved: ALWAYS OPEN.
 
 ## Approval
-- [ ] User approved concept
+- [x] User approved concept (2026-12-04, with the decisions above)

@@ -66,5 +66,11 @@ _Add dated notes tied to a project folder._
   Asked that the key object (door handle) be subtly visible from the start so the audience notices it
   before the character, and that the payoff include a reflective pause rather than an immediate exit.
 
+- 2026-12-04 · `projects/2026-12-04-the-elevator` — 18 s runtime approved as a one-off (the general
+  10–15 s rule is unchanged). Chose the label ALWAYS OPEN over EFFORT. Final message in Inter; Chakra
+  Petch only for in-world lettering. Asked for physically convincing stair climbing (natural pace,
+  ellipsis cuts) instead of compressing four flights into three seconds. Gold light must start
+  barely perceptible and grow progressively.
+
 ## Open questions
 _Add unresolved creative or technical decisions._
