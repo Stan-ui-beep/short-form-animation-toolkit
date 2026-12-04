@@ -38,8 +38,11 @@ export const MAX_BLUR = 14;
 const MID = { x: VIDEO.width / 2, y: VIDEO.height / 2 };
 const rad = (d: number) => (d * Math.PI) / 180;
 
-/** Everything needed to place one plane for one camera. */
-export function planeView(cam: Camera, parallax = 1) {
+/**
+ * Everything needed to place one plane for one camera. `focusDepth` (optional) is the depth used for
+ * depth of field only, so two elements on the same plane can rack focus; it defaults to `parallax`.
+ */
+export function planeView(cam: Camera, parallax = 1, focusDepth = parallax) {
   const zoom = 1 + (cam.zoom - 1) * parallax;
   const cx = MID.x + (cam.cx - MID.x) * parallax;
   const cy = MID.y + (cam.cy - MID.y) * parallax;
@@ -48,7 +51,7 @@ export function planeView(cam: Camera, parallax = 1) {
   const dx = -(cam.orbit ?? 0) * DEPTH_SHIFT.orbitPx * depth;
   const dy = (cam.angle ?? 0) * DEPTH_SHIFT.anglePx * depth;
   const roll = cam.roll ?? 0;
-  const blur = Math.min(MAX_BLUR, (cam.aperture ?? 0) * Math.abs(parallax - (cam.focus ?? 1)));
+  const blur = Math.min(MAX_BLUR, (cam.aperture ?? 0) * Math.abs(focusDepth - (cam.focus ?? 1)));
   return { zoom, cx, cy, dx, dy, roll, blur };
 }
 

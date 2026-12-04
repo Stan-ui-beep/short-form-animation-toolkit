@@ -9,7 +9,8 @@
     "compositions": "remotion compositions src/index.ts",
     "still": "remotion still src/index.ts",
     "preview": "remotion render src/index.ts --scale=0.5 --crf=20",
-    "render": "remotion render src/index.ts"
+    "render": "remotion render src/index.ts",
+    "check": "node scripts/checks/rig-regression.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

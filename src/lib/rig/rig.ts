@@ -53,6 +53,27 @@ export type Pose = {
   silhouette: number;
 };
 
+/**
+ * Optional leg IK and grounding (stairs, uneven ground). Kept separate from `Pose` so existing
+ * `Record<keyof Pose, Track>` timelines are unaffected; omitted fields = the original FK legs.
+ */
+export type LegIK = {
+  /** IK blend 0–1 for each foot. */
+  lFootIK?: number;
+  rFootIK?: number;
+  /** Scene point the sole stands on (e.g. a stair tread), not the ankle. */
+  lFootX?: number;
+  lFootY?: number;
+  rFootX?: number;
+  rFootY?: number;
+  /**
+   * 'auto' (default): the lowest foot rests on the stage floor line (original behaviour).
+   * 'feet': the pelvis is placed at `pelvisY` (scene px) and IK feet stand on their own targets.
+   */
+  ground?: 'auto' | 'feet';
+  pelvisY?: number;
+};
+
 export type Vec = { x: number; y: number };
 
 export type Limb = { a: Vec; b: Vec; c: Vec; z: number };
@@ -108,6 +129,23 @@ function blendAngle(a: number, b: number, t: number) {
   return a + d * t;
 }
 
+/**
+ * Two-bone leg IK: knee bends toward `forward` (+1 = local +x, -1 = local -x), as a real knee does.
+ * Targets beyond reach are clamped smoothly (the leg straightens; nothing snaps).
+ */
+function solveLegIK(hip: Vec, target: Vec, l1: number, l2: number, forward: number): { knee: Vec; foot: Vec } {
+  const d = { x: target.x - hip.x, y: target.y - hip.y };
+  const dist = Math.min(Math.max(len(d), Math.abs(l1 - l2) + 1e-3), l1 + l2 - 1e-3);
+  const base = Math.atan2(d.y, d.x);
+  const cosA = (l1 * l1 + dist * dist - l2 * l2) / (2 * l1 * dist);
+  const a = Math.acos(Math.min(1, Math.max(-1, cosA)));
+  const options = [base + a, base - a].map((ang) => add(hip, { x: Math.cos(ang) * l1, y: Math.sin(ang) * l1 }));
+  const knee = (options[0].x - options[1].x) * forward >= 0 ? options[0] : options[1];
+  const toFoot = { x: target.x - knee.x, y: target.y - knee.y };
+  const foot = add(knee, mul(toFoot, l2 / Math.max(len(toFoot), 1e-6)));
+  return { knee, foot };
+}
+
 /** Blend an FK arm chain toward an IK chain by angle (keeps bone lengths stable). */
 function blendChain(root: Vec, fkB: Vec, fkC: Vec, ikB: Vec, ikC: Vec, w: number): { b: Vec; c: Vec } {
   if (w <= 0) return { b: fkB, c: fkC };
@@ -125,7 +163,7 @@ function blendChain(root: Vec, fkB: Vec, fkC: Vec, ikB: Vec, ikC: Vec, w: number
 }
 
 /** Solve a pose into scene-space joint positions. */
-export function solveFigure(p: Pose, stage: Stage): SolvedFigure {
+export function solveFigure(p: Pose & LegIK, stage: Stage): SolvedFigure {
   const s = stageScale(stage, p.depth);
   const groundY = stageGroundY(stage, p.depth);
 
@@ -155,15 +193,27 @@ export function solveFigure(p: Pose, stage: Stage): SolvedFigure {
     const hipJ = lower({ x: 0, y: 0 }, side);
     return { a: hipJ, b: lower(kneeP, side), c: lower(footP, side), z: side * cosL };
   };
-  const lLeg = leg(p.lHip, p.lKnee, 1);
-  const rLeg = leg(p.rHip, p.rKnee, -1);
+  let lLeg = leg(p.lHip, p.lKnee, 1);
+  let rLeg = leg(p.rHip, p.rKnee, -1);
 
-  // Ground: lowest of feet and pelvis rests on the floor line.
+  // Ground: lowest of feet and pelvis rests on the floor line (or, in 'feet' mode, an authored pelvis height).
   const footR = RIG.limb / 2;
   const lowest = Math.max(lLeg.c.y + footR, rLeg.c.y + footR, RIG.torsoW / 2);
-  const root: Vec = { x: p.x, y: groundY - lowest * s };
+  const root: Vec = { x: p.x, y: p.ground === 'feet' && p.pelvisY !== undefined ? p.pelvisY : groundY - lowest * s };
   const toWorld = (v: Vec): Vec => ({ x: root.x + v.x * s, y: root.y + v.y * s });
   const toLocal = (v: Vec): Vec => ({ x: (v.x - root.x) / s, y: (v.y - root.y) / s });
+
+  // Optional leg IK: the sole stands on the target, so the ankle joint sits one foot-radius above it.
+  const forward = cosL >= 0 ? 1 : -1;
+  const legIK = (l: Limb, w: number | undefined, tx: number | undefined, ty: number | undefined): Limb => {
+    if (!w || w <= 0 || tx === undefined || ty === undefined) return l;
+    const target = toLocal({ x: tx, y: ty - footR * s });
+    const solved = solveLegIK(l.a, target, RIG.thigh, RIG.shin, forward);
+    const blended = blendChain(l.a, l.b, l.c, solved.knee, solved.foot, Math.min(1, w));
+    return { a: l.a, b: blended.b, c: blended.c, z: l.z };
+  };
+  lLeg = legIK(lLeg, p.lFootIK, p.lFootX, p.lFootY);
+  rLeg = legIK(rLeg, p.rFootIK, p.rFootX, p.rFootY);
 
   // Arms: FK in profile frame, then optional IK in local frame.
   const arm = (sh: number, el: number, side: number, ik: number, tx: number, ty: number): Limb => {

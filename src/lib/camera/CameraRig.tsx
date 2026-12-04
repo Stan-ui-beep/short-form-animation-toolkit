@@ -8,12 +8,14 @@ import { planeTransform, planeView, type Camera } from './camera';
 export type { Camera } from './camera';
 export { projectToScreen } from './camera';
 
-export const CameraLayer: React.FC<{ camera: Camera; parallax?: number; children: React.ReactNode }> = ({
-  camera,
-  parallax = 1,
-  children,
-}) => {
-  const { blur } = planeView(camera, parallax);
+export const CameraLayer: React.FC<{
+  camera: Camera;
+  parallax?: number;
+  /** Depth used only for depth of field (rack focus between elements on one plane). Default: parallax. */
+  focusDepth?: number;
+  children: React.ReactNode;
+}> = ({ camera, parallax = 1, focusDepth, children }) => {
+  const { blur } = planeView(camera, parallax, focusDepth ?? parallax);
   return (
     <AbsoluteFill
       style={{
