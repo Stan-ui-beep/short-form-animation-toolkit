@@ -18,10 +18,14 @@ const norm = (v: Vec3): Vec3 => {
 
 export type Projector = {
   (p: Vec3): Projected;
+  /** Lens position (world). */
+  eye: Vec3;
   /** Unit vectors of the view: screen right, screen up, forward (away from the lens). */
   basis: { right: Vec3; up: Vec3; forward: Vec3 };
   /** SVG points string for a polygon of 3D points. */
   poly: (pts: Vec3[]) => string;
+  /** Like poly, but clipped to the near plane first (for large planes that pass behind the lens). */
+  polyClip: (pts: Vec3[], near?: number) => string;
   /** SVG matrix() placing a small flat item (text, panel) lying in a plane spanned by `ax` and `ay`. */
   planeMatrix: (origin: Vec3, ax: Vec3, ay: Vec3) => string;
 };
@@ -37,11 +41,28 @@ export function perspective(cam: PerspectiveCamera): Projector {
     const s = cam.focal / z;
     return { x: c.x + dot(d, right) * s, y: c.y - dot(d, up) * s, s, depth: z };
   }) as Projector;
+  project.eye = cam.position;
   project.basis = { right, up, forward };
   project.poly = (pts) => pts.map((p) => {
     const q = project(p);
     return `${q.x.toFixed(1)},${q.y.toFixed(1)}`;
   }).join(' ');
+  project.polyClip = (pts, near = 4) => {
+    const dz = (p: Vec3) => dot(sub(p, cam.position), forward) - near;
+    const out: Vec3[] = [];
+    for (let i = 0; i < pts.length; i++) {
+      const a = pts[i];
+      const b = pts[(i + 1) % pts.length];
+      const da = dz(a);
+      const db = dz(b);
+      if (da >= 0) out.push(a);
+      if ((da >= 0) !== (db >= 0)) {
+        const u = da / (da - db);
+        out.push([a[0] + (b[0] - a[0]) * u, a[1] + (b[1] - a[1]) * u, a[2] + (b[2] - a[2]) * u]);
+      }
+    }
+    return out.length >= 3 ? project.poly(out) : '';
+  };
   project.planeMatrix = (o, ax, ay) => {
     // Local linearisation over a short span: good for items much smaller than their distance.
     const k = 20;

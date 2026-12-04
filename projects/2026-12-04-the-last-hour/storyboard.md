@@ -1,7 +1,9 @@
 # Storyboard — Gate B (v1)
 
-**Status:** AWAITING GATE B APPROVAL. Production starts only after approval. Full-resolution
-rendering waits for preview approval.
+**Status:** GATE B APPROVED 2026-12-04 with all five recommended decisions, plus two requirements
+(final shot: him, the blank paper and the dead clock clearly visible, message placed clear of them;
+completely motionless from 00:00, pencil never touches). Preview v1 rendered; full-resolution
+rendering waits for preview approval. Production deviations: see `review-notes.md`.
 
 - Project ID: 2026-12-04-the-last-hour · Working title: The Last Hour
 - Runtime: **20.0 s = 1200 frames @ 60 fps**, 1080 × 1920 (9:16). One-off length set by the brief.

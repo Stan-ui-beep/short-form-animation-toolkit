@@ -11,7 +11,8 @@
     "preview": "remotion render src/index.ts --scale=0.5 --crf=20",
     "render": "remotion render src/index.ts",
     "check": "node scripts/checks/rig-regression.mjs",
-    "sound:the-elevator": "node scripts/sound/the-elevator.mjs"
+    "sound:the-elevator": "node scripts/sound/the-elevator.mjs",
+    "sound:the-last-hour": "node scripts/sound/the-last-hour.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

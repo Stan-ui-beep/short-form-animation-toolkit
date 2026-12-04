@@ -77,6 +77,13 @@ _Add dated notes tied to a project folder._
   weight transfer, no floating/mechanical poses); a clearer hopeful → impatient → frustrated progression
   with more distinct waiting poses; a more noticeable discovery reaction with stronger hesitation and
   decision; a G indicator and empty car legible at phone size. (Video-specific; not yet a standing rule.)
+- 2026-12-04 · `projects/2026-12-04-the-last-hour` — 20 s runtime set by the brief as a one-off (the
+  general 10–15 s rule is unchanged). Gate B approved with all five recommended decisions (clock behind
+  him, real-time seconds between jumps, pencil stops ≈3 mm short, neutral phone glow, two-line
+  message). Added for this video: in the final shot keep the character, the blank paper and the dead
+  clock clearly visible and place the message so it obstructs none of them; after the countdown hits
+  zero the character stays completely motionless (no recovery gesture, no breathing); the pencil never
+  touches the paper; the dark ending as storyboarded. (Video-specific; not yet standing rules.)
 
 ## Open questions
 _Add unresolved creative or technical decisions._
