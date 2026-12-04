@@ -50,6 +50,9 @@ There is no spoken narration and no character dialogue.
 - Default language: English.
 - No narration, dialogue, subtitles or explanatory paragraphs.
 - Minimal on-screen text. The story should be understood through visual action.
+- Optional motion typography (titles, object labels, statistics) may be used where it adds meaning,
+  per `.claude/skills/motion-typography/SKILL.md`: planned in the storyboard, never subtitles or
+  captions, never invented statistics, with text-free beats. The final message stays the main text.
 - End with one short, direct, powerful sentence tailored to the story.
 - No logo, watermark, channel name, title card or branded outro.
 - Do not reuse the example closing line as a default. Write a fresh line for each story.
