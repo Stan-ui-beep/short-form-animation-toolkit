@@ -2,6 +2,8 @@ import { Composition } from 'remotion';
 import { VIDEO, sec } from './lib/video-config';
 import { NeverLocked } from './projects/never-locked/NeverLocked';
 import { DURATION_S } from './projects/never-locked/timeline';
+import { TheElevator } from './projects/the-elevator/TheElevator';
+import { DURATION_S as ELEVATOR_S } from './projects/the-elevator/timeline';
 import { TypographySpecimen, SPECIMEN_SECONDS } from './projects/_reference/TypographySpecimen';
 import { CameraSpecimen, CAMERA_SPECIMEN_SECONDS } from './projects/_reference/CameraSpecimen';
 
@@ -12,6 +14,15 @@ export const RemotionRoot: React.FC = () => {
         id="NeverLocked"
         component={NeverLocked}
         durationInFrames={sec(DURATION_S)}
+        fps={VIDEO.fps}
+        width={VIDEO.width}
+        height={VIDEO.height}
+        defaultProps={{ withAudio: true }}
+      />
+      <Composition
+        id="TheElevator"
+        component={TheElevator}
+        durationInFrames={sec(ELEVATOR_S)}
         fps={VIDEO.fps}
         width={VIDEO.width}
         height={VIDEO.height}

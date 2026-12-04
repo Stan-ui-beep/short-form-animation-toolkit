@@ -10,7 +10,8 @@
     "still": "remotion still src/index.ts",
     "preview": "remotion render src/index.ts --scale=0.5 --crf=20",
     "render": "remotion render src/index.ts",
-    "check": "node scripts/checks/rig-regression.mjs"
+    "check": "node scripts/checks/rig-regression.mjs",
+    "sound:the-elevator": "node scripts/sound/the-elevator.mjs"
   },
   "dependencies": {
     "@remotion/cli": "4.0.548",

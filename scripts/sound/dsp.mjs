@@ -131,3 +131,24 @@ export function writeWav(path, buf) {
   }
   writeFileSync(path, b);
 }
+
+/**
+ * Topology-preserving state-variable filter with a per-sample cutoff (no clicks when swept).
+ * Returns (x, fc) => { lp, bp, hp }.
+ */
+export function svf(q = 0.707) {
+  let ic1 = 0, ic2 = 0;
+  const k = 1 / q;
+  return (x, fc) => {
+    const g = Math.tan((Math.PI * Math.min(fc, SR * 0.45)) / SR);
+    const a1 = 1 / (1 + g * (g + k));
+    const a2 = g * a1;
+    const a3 = g * a2;
+    const v3 = x - ic2;
+    const v1 = a1 * ic1 + a2 * v3;
+    const v2 = ic2 + a2 * ic1 + a3 * v3;
+    ic1 = 2 * v1 - ic1;
+    ic2 = 2 * v2 - ic2;
+    return { lp: v2, bp: v1, hp: x - k * v1 - v2 };
+  };
+}

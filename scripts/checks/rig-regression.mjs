@@ -21,6 +21,14 @@ const c = climbCheck();
 const climbOk = c.maxSlide < 0.5 && c.maxStretch < 0.99 && c.maxSoleErr < 0.5;
 console.log(`${climbOk ? 'PASS' : 'FAIL'}: stair climb — planted-foot slide ${c.maxSlide.toFixed(2)} px, sole error ${c.maxSoleErr.toFixed(2)} px, max leg stretch ${(c.maxStretch * 100).toFixed(1)} %`);
 if (!climbOk) process.exitCode = 1;
+const elOut = join(outDir, 'elevator-climb.mjs');
+await build({ entryPoints: [join(here, 'elevator-climb.ts')], bundle: true, platform: 'node', format: 'esm',
+  outfile: elOut, packages: 'external', logLevel: 'error', loader: { '.json': 'json' } });
+const { elevatorClimbCheck } = await import(pathToFileURL(elOut).href);
+const e = elevatorClimbCheck();
+const elOk = e.maxSlide < 1 && e.maxStretch < 0.99 && e.maxSoleErr < 0.5;
+console.log(`${elOk ? 'PASS' : 'FAIL'}: The Elevator climb — planted-foot drift ${e.maxSlide.toFixed(2)} px, sole error ${e.maxSoleErr.toFixed(2)} px, max leg stretch ${(e.maxStretch * 100).toFixed(1)} %`);
+if (!elOk) process.exitCode = 1;
 const result = neverLockedRigHash();
 const baselineFile = join(here, 'never-locked-rig.baseline.json');
 if (process.argv.includes('--write') || !existsSync(baselineFile)) {
