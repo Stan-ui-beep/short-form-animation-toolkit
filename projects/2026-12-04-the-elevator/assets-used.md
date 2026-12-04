@@ -6,7 +6,7 @@ AI-generated media is used.
 | Asset | Source | Licence / rights | Reusable? |
 |---|---|---|---|
 | Stickman rig (+ new leg IK, `ground: 'feet'`, pelvis height; backward-compatible) | `src/lib/rig/` | Project-original code | Yes — library |
-| Stair-climb foot placement (`stepping`, `foothold`, `tread`) | `src/lib/rig/climb.ts` | Project-original code | Yes — library |
+| Stair-climb foot placement (`stepping`, `foothold`, `tread`; opt-in `gait: 'natural'`) | `src/lib/rig/climb.ts` | Project-original code | Yes — library |
 | Whole-pose keyframes (`poseKeys`, `samplePose`) | `src/lib/anim/poseKeys.ts` | Project-original code | Yes — library (new) |
 | 2.5D camera (shots, tracking, parallax, rack focus via `focusDepth`) | `src/lib/camera/` | Project-original code | Yes — library |
 | Perspective projector for 3-D plates (`perspective`, `billboardYaw`) | `src/lib/camera/perspective.ts` | Project-original code | Yes — library (new) |

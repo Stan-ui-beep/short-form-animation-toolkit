@@ -5,7 +5,7 @@ import cues from './cues.json';
 import { ease } from '../../lib/anim/keyframes';
 import { poseKeys, samplePose } from '../../lib/anim/poseKeys';
 import { solveFigure, RIG, type LegIK, type Pose } from '../../lib/rig/rig';
-import { foothold, stepping, type Foot, type Plant, type Stepping, type Vec2 } from '../../lib/rig/climb';
+import { foothold, stepping, type Foot, type Plant, type Stepping, type SteppingState, type Vec2 } from '../../lib/rig/climb';
 import { BUTTON, MARK, STAGE, STAIRS, FLOOR_Y } from './layout';
 
 export type HeroPose = Pose & LegIK;
@@ -24,6 +24,10 @@ const RECOIL = { rHandX: BUTTON.x - 24, rHandY: BUTTON.y - 14 };
 const CHEST_Y = 1088;
 const BACK_Y = 1152;
 const B = 0.1; // time-lapse pose steps blend over 6 frames
+const WIND_BIG = { rHandX: BUTTON.x - 52, rHandY: BUTTON.y - 36 };
+/** Hands clasped behind the back / on the hips, for a pelvis at x. */
+const CLASP_BACK = (x: number) => ({ lIK: 1, lHandX: x - 3, lHandY: BACK_Y + 18, rIK: 1, rHandX: x + 3, rHandY: BACK_Y + 16 });
+const HANDS_ON_HIPS = (x: number) => ({ lIK: 1, lHandX: x - 30, lHandY: 1150, rIK: 1, rHandX: x + 30, rHandY: 1150 });
 
 const out = ease.out;
 const inQ = ease.inQuad;
@@ -42,60 +46,87 @@ const KEYS = poseKeys<Pose>(
   [1.0, {}],
   [1.22, { rHip: -16, rKnee: 28 }],
   [1.35, { x: MARK.wait, rHip: -3, rKnee: 2, yaw: -86 }, out],
-  [1.8, { yaw: -90, torso: 2, head: -8 }],
-  [2.4, { head: -17, torso: 1 }],
-  [2.999, { head: -16 }],
-  // ---- 2A The Waiting Game (time-lapse pose steps) ----
-  [3.0, { yaw: -102, torso: 2, head: -4, lIK: 1, lHandX: MARK.wait - 8, lHandY: BACK_Y, rIK: 1, rHandX: MARK.wait + 8, rHandY: BACK_Y }],
-  [3.45, {}],
-  [3.45 + B, { x: 452, yaw: -60, ...ARMS_DOWN, rHip: 9, rKnee: 26, torso: 4, head: 6 }],
-  [3.62, { rHip: 2, rKnee: 6 }, inQ],
-  [3.72, { rHip: 9, rKnee: 24 }, out],
-  [3.82, { rHip: 2, rKnee: 6 }, inQ],
+  // HOPEFUL: chest up, hands clasped, eyes on the sign; two small eager bounces on the toes.
+  [1.6, { yaw: -84, torso: -2, head: -14, lShoulder: 22, lElbow: 48, rShoulder: 18, rElbow: 52 }],
+  [1.85, { yaw: -78, lHip: 12, lKnee: 22, rHip: 9, rKnee: 21, torso: 1, head: -16 }, ease.inOutSine],
+  [2.02, { ...LEGS_STAND, yaw: -92, torso: -5, head: -24 }, out],
+  [2.36, { yaw: -80, lHip: 10, lKnee: 18, rHip: 7, rKnee: 17, torso: 0, head: -18 }, ease.inOutSine],
+  [2.53, { ...LEGS_STAND, yaw: -94, torso: -5, head: -25 }, out],
+  [2.999, { head: -20, torso: -3 }],
+  // ---- 2A The Waiting Game (time-lapse pose steps: the mood sours step by step) ----
+  // PATIENT: hands clasped behind the back, upright, still looking up.
+  [3.0, { yaw: -102, torso: 0, head: -12, ...ARMS_DOWN, ...CLASP_BACK(MARK.wait) }],
+  [3.22, { torso: 1.5, head: -10 }, ease.inOutSine],
+  [3.45, { torso: 0, head: -11 }, ease.inOutSine],
+  // IMPATIENT: hands on hips, leaning at the doors, fast foot taps.
+  [3.45 + B, { x: 452, yaw: -58, torso: 9, head: 4, ...HANDS_ON_HIPS(452), rHip: 6, rKnee: 16 }],
+  [3.6, { rHip: 1, rKnee: 3 }, inQ],
+  [3.66, { rHip: 6, rKnee: 16 }, out],
+  [3.72, { rHip: 1, rKnee: 3 }, inQ],
+  [3.78, { rHip: 6, rKnee: 16 }, out],
+  [3.84, { rHip: 1, rKnee: 3 }, inQ],
   [3.9, {}],
-  [3.9 + B, { x: 470, yaw: 116, torso: 5, head: 9, rHip: -3, rKnee: 2,
+  // IRRITATED: arms folded tight, weight dropped onto one hip, leaning back; a heavy sigh.
+  [3.9 + B, { x: 470, yaw: 116, torso: -6, head: 6, lHip: -6, lKnee: 2, rHip: 12, rKnee: 22,
     lIK: 1, lHandX: 452, lHandY: CHEST_Y + 6, rIK: 1, rHandX: 489, rHandY: CHEST_Y - 2 }],
-  [4.3, { head: 11 }],
-  [4.3 + B, { x: 446, yaw: -84, torso: -3, head: -40, ...ARMS_DOWN }],
-  [4.75, {}],
-  [4.75 + B, { x: 640, yaw: 150, torso: -7, head: 12, rHip: 14, rKnee: 8, lHip: -2,
-    lIK: 1, lHandX: 622, lHandY: CHEST_Y + 6, rIK: 1, rHandX: 658, rHandY: CHEST_Y - 2 }],
-  [5.099, { head: 14 }],
-  // ---- 2B jabs (cut on action) ----
+  [4.08, { torso: -8, head: -2 }, ease.inOutSine],
+  [4.24, { torso: -3, head: 14 }, ease.inOutSine],
+  [4.3, {}],
+  // EXASPERATED: head thrown back at the indicator, hands flung up … and dropped.
+  [4.3 + B, { x: 446, yaw: -66, torso: -5, head: -30, ...LEGS_STAND, lIK: 0, rIK: 0,
+    lShoulder: 96, lElbow: 52, rShoulder: 88, rElbow: 58 }],
+  [4.5, { lShoulder: 104, rShoulder: 96, head: -33 }, ease.inOutSine],
+  [4.68, { lShoulder: 6, lElbow: 6, rShoulder: -2, rElbow: 6, torso: 6, head: -10 }, ease.inQuad],
+  [4.75, { torso: 8, head: -6 }],
+  // FRUSTRATED: slumped against the wall by the button, arms folded, head down, foot jiggling.
+  [4.75 + B, { x: 640, yaw: 150, torso: -9, head: 24, rHip: 9, rKnee: 14, lHip: -3, lKnee: 3,
+    lIK: 1, lHandX: 628, lHandY: CHEST_Y + 12, rIK: 1, rHandX: 654, rHandY: CHEST_Y + 6 }],
+  [4.93, { rKnee: 22, rHip: 12 }, ease.inOutSine],
+  [5.0, { rKnee: 14, rHip: 9 }, ease.inOutSine],
+  [5.07, { rKnee: 22, rHip: 12 }, ease.inOutSine],
+  [5.099, { head: 27 }],
+  // ---- 2B jabs (cut on action): each harder, the whole body thrown in ----
   [5.1, { x: 600, yaw: -64, torso: 8, head: -12, ...LEGS_STAND, lIK: 0, rIK: 1, ...WIND, rShoulder: 20 }],
-  [5.25, { ...HIT, torso: 11 }, inQ],
-  [5.33, { ...RECOIL, torso: 8 }, out],
-  [5.45, { ...HIT, torso: 12 }, inQ],
-  [5.53, { ...RECOIL, torso: 8 }, out],
-  [5.65, { ...HIT, torso: 13 }, inQ],
-  [5.73, { ...WIND, torso: 8 }, out],
-  [5.85, { ...HIT, torso: 14, head: -14 }, inQ],
-  [5.9, { rHandX: HIT.rHandX - 9, rHandY: HIT.rHandY - 5, torso: 9, head: -30 }, out],
+  [5.25, { ...HIT, torso: 12, lKnee: 6 }, inQ],
+  [5.33, { ...RECOIL, torso: 8, lKnee: 3 }, out],
+  [5.45, { ...HIT, torso: 14, lKnee: 8, head: -10 }, inQ],
+  [5.53, { ...WIND, torso: 7, lKnee: 3 }, out],
+  [5.65, { ...HIT, torso: 16, lKnee: 10, head: -8 }, inQ],
+  [5.74, { ...WIND_BIG, torso: 4, lKnee: 3, head: -14 }, out],
+  [5.85, { ...HIT, torso: 19, lKnee: 12, rKnee: 6, head: -6 }, inQ],
+  [5.9, { rHandX: HIT.rHandX - 9, rHandY: HIT.rHandY - 5, torso: 9, lKnee: 4, rKnee: 2, head: -30 }, out],
   [5.999, { head: -33 }],
   // ---- 3A gives up, turns away, notices ----
   [6.12, { lHip: -12, lKnee: 20 }],
   [6.4, { x: 615, lHip: 4, lKnee: 3, rIK: 0, rShoulder: -6, torso: 10, head: 6 }],
   [6.8, { yaw: 0, head: 30, torso: 15, lShoulder: 16, lElbow: 6, rShoulder: 10, rElbow: 6 }],
-  [6.85, {}],
-  [6.98, { head: 4, torso: 11 }],
-  [7.1, { head: -13, torso: 7 }, out],
-  // ---- 3B holds, then is drawn toward the stairs (two steps) ----
-  [7.9, { head: -15, torso: 5, lShoulder: 10, lElbow: 10, rShoulder: -2, rElbow: 10 }],
-  [8.4, { torso: 7 }],
-  [8.52, { lHip: 24, lKnee: 30, rHip: -10, rKnee: 6, lShoulder: -8, rShoulder: 12 }],
-  [8.65, { x: 680, lHip: 18, lKnee: 4, rHip: -16, rKnee: 8 }, out],
-  [8.82, { rHip: 24, rKnee: 32, lHip: -8, lKnee: 4, lShoulder: 14, rShoulder: -10 }],
+  // a sigh, the head lifts … a glance … the double-take: he sees the stairs (7.00)
+  [6.88, { head: 16, torso: 13 }, ease.inOutSine],
+  [6.93, { head: 2, torso: 12 }, out],
+  [6.965, { head: 9 }, ease.inOutSine],
+  [7.0, { head: -20, torso: -1, lShoulder: 4, lElbow: 26, rShoulder: -2, rElbow: 24, lHip: 1, rHip: -5 }, out],
+  [7.12, { head: -17, torso: 1 }, ease.inOutSine],
+  [7.6, { head: -16, torso: 2, lShoulder: 8, lElbow: 16, rShoulder: 2, rElbow: 14, ...LEGS_STAND }, ease.inOutSine],
+  // ---- 3B holds, drawn forward; a tentative first step, then a surer one ----
+  [7.9, { head: -15, torso: 3, lShoulder: 10, lElbow: 10, rShoulder: -2, rElbow: 10 }],
+  [8.32, { torso: 8, head: -13 }, ease.inOutSine],
+  [8.44, { torso: 6 }],
+  [8.54, { lHip: 18, lKnee: 26, rHip: -8, rKnee: 5, lShoulder: -4, rShoulder: 10 }, ease.inOutSine],
+  [8.65, { x: 695, lHip: 14, lKnee: 4, rHip: -12, rKnee: 8, torso: 5 }, out],
+  [8.82, { rHip: 24, rKnee: 32, lHip: -8, lKnee: 4, lShoulder: 14, rShoulder: -10, torso: 7 }],
   [8.95, { x: MARK.decide, rHip: 16, rKnee: 4, lHip: -14, lKnee: 8 }, out],
-  // ---- 4A stops, looks back at the elevator, then at the stairs ----
-  [9.15, { ...LEGS_STAND, torso: 3, head: -4, lShoulder: 8, rShoulder: -6 }],
-  [9.3, {}],
-  [9.9, { twist: 118, torso: 1, head: -8 }],
-  [10.3, { twist: 120, head: -9 }],
-  [10.55, { twist: 0, head: 0, torso: 3 }, out],
-  // ---- 4B resolve; anticipation before the first step ----
-  [10.7, {}],
-  [11.4, { torso: -2, head: -9, lShoulder: 4, rShoulder: -2, lElbow: 8, rElbow: 8 }],
-  [11.45, {}],
+  // ---- 4A at the foot of the stairs: looks up the flight, back at the elevator (tempted), then away ----
+  [9.15, { ...LEGS_STAND, torso: 2, head: -22, lShoulder: 8, rShoulder: -6 }],
+  [9.3, { head: -20 }],
+  [9.85, { twist: 128, torso: -5, head: -6, lHip: -12, lKnee: 6, rHip: 3, rKnee: 8, lShoulder: -6, rShoulder: -14 }, ease.inOutSine],
+  [10.1, { twist: 124, torso: -6, head: -9 }, ease.inOutSine],
+  [10.3, { twist: 120, torso: -4, head: -8 }],
+  [10.52, { twist: 0, head: -4, torso: 5, ...LEGS_STAND, lShoulder: 8, rShoulder: -6 }, out],
+  // ---- 4B the decision: a deep breath, a nod, fists; anticipation before the first step ----
+  [10.7, { torso: 4, head: -2 }],
+  [11.0, { torso: -4, head: -14, lShoulder: -6, rShoulder: -10, lElbow: 8, rElbow: 8 }, ease.inOutSine],
+  [11.22, { torso: 1, head: 4 }, ease.inOutSine],
+  [11.45, { torso: -1, head: -10, lShoulder: 4, rShoulder: -2, lElbow: 22, rElbow: 22 }, ease.inOutSine],
   [11.72, { torso: 10, head: -6, lHip: 10, lKnee: 18, rHip: 2, rKnee: 16 }],
 );
 
@@ -121,19 +152,28 @@ const PRE_SOLES = fkSoles(PRE);
 const TOP_STEP: Vec2 = { x: sole(24).x + 80, y: sole(24).y };
 const SETUPS: Array<{ from: number; cfg: Stepping }> = [
   { from: 0, cfg: { start: { l: { x: PRE_SOLES.l.x, y: FLOOR_Y }, r: { x: PRE_SOLES.r.x, y: FLOOR_Y } },
-    plants: plantsFrom(1, cues.stairPlants[0], 4), standHeight: STAND_H } },
-  { from: cues.shots['5B'], cfg: { start: { r: sole(5), l: sole(6) }, plants: plantsFrom(7, 12.15, 7), standHeight: STAND_H } },
+    plants: plantsFrom(1, cues.stairPlants[0], 4), standHeight: STAND_H, gait: 'natural' } },
+  { from: cues.shots['5B'], cfg: { start: { r: sole(5), l: sole(6) }, plants: plantsFrom(7, 12.15, 7), standHeight: STAND_H, gait: 'natural' } },
   { from: cues.shots['5C'], cfg: { start: { r: sole(19), l: sole(20) },
-    plants: [...plantsFrom(21, 13.2, 4), { t: 15.0, foot: 'r', at: TOP_STEP }], standHeight: STAND_H } },
+    plants: [...plantsFrom(21, 13.2, 4), { t: 15.0, foot: 'r', at: TOP_STEP }], standHeight: STAND_H, gait: 'natural' } },
 ];
 export const CLIMB_PLANTS = SETUPS.map((s) => s.cfg.plants);
 /** Pelvis of one climbing setup at any time (tracking shots follow one setup, never across an ellipsis). */
 export const climbPelvis = (setup: number, t: number) => stepping(SETUPS[setup].cfg, t).pelvis;
 
-/** Climbing upper body: steady lean, eyes toward the light, reduced opposite arm swing. */
-function climbUpper(t: number) {
-  const c = Math.cos((Math.PI * (t - cues.stairPlants[0])) / PACE);
-  return { torso: 12, head: -7, twist: 0, lShoulder: 6 + 15 * c, lElbow: 24, rShoulder: -4 - 15 * c, rElbow: 24, lIK: 0, rIK: 0 };
+/**
+ * Climbing upper body, driven by the legs: the lean deepens on each push (weight over the lead
+ * leg), the head counters it so the gaze stays up the stairs, and the arms counter-swing the feet.
+ */
+function climbUpper(st: SteppingState) {
+  const torso = 13 + 8 * st.push;
+  const lead = Math.max(-1, Math.min(1, (st.feet.r.x - st.feet.l.x) / STAIRS.run)); // +1 = right foot ahead
+  return {
+    torso, head: -7 - 0.6 * (torso - 13), twist: 0,
+    lShoulder: torso + 2 + 16 * lead, lElbow: 20 + 12 * Math.max(0, lead),
+    rShoulder: torso + 2 - 16 * lead, rElbow: 20 + 12 * Math.max(0, -lead),
+    lIK: 0, rIK: 0,
+  };
 }
 
 /** The character at time t (0–15 s). Returns the pose plus the active stepping state, if any. */
@@ -149,7 +189,7 @@ export function heroAt(t: number): HeroPose {
   const mixV = (a: Vec2, b: Vec2) => ({ x: a.x + (b.x - a.x) * w, y: a.y + (b.y - a.y) * w });
   const l = mixV(fkS.l, st.feet.l);
   const r = mixV(fkS.r, st.feet.r);
-  const upper = climbUpper(t);
+  const upper = climbUpper(st);
   const up = Object.fromEntries(Object.entries(upper).map(([k, v]) => [k, (fk as Record<string, number>)[k] + (v - (fk as Record<string, number>)[k]) * w]));
   return {
     ...fk,

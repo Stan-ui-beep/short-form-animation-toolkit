@@ -71,6 +71,12 @@ _Add dated notes tied to a project folder._
   Petch only for in-world lettering. Asked for physically convincing stair climbing (natural pace,
   ellipsis cuts) instead of compressing four flights into three seconds. Gold light must start
   barely perceptible and grow progressively.
+- 2026-12-04 · `projects/2026-12-04-the-elevator` preview v1 review — Approved the visual direction
+  (dark architecture, red/gold lighting, typography, camera composition, final wide shot). Asked for
+  an animation-only revision: natural stair climbing (alternating legs, knee bend, planted feet,
+  weight transfer, no floating/mechanical poses); a clearer hopeful → impatient → frustrated progression
+  with more distinct waiting poses; a more noticeable discovery reaction with stronger hesitation and
+  decision; a G indicator and empty car legible at phone size. (Video-specific; not yet a standing rule.)
 
 ## Open questions
 _Add unresolved creative or technical decisions._

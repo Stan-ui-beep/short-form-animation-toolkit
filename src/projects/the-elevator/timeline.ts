@@ -39,8 +39,8 @@ export const SHOTS: Shot[] = [
       return { ...c, focus: 1.3 - 0.3 * rack, aperture: 22 };
     } },
   { name: '4A WS two-shot, eye level, side view, near-static', start: S['4A'], from: cam(1.1, 745, 905), to: cam(1.102, 747, 905) },
-  { name: '4B CU three-quarter, eye → slightly low, push-in', start: S['4B'], from: cam(5.0, 772, 1008, { orbit: 35 }),
-    to: cam(5.9, 776, 1006, { orbit: 35, angle: -4 }) },
+  { name: '4B CU three-quarter, eye → slightly low, push-in', start: S['4B'], from: cam(5.0, 797, 1008, { orbit: 35 }),
+    to: cam(5.9, 801, 1006, { orbit: 35, angle: -4 }) },
   { name: '5A ECU low on step 1 → tilt up and pull back to MS', start: S['5A'],
     from: (t) => {
       const p = ease.inOut(clamp((t - 12.12) / (S['5B'] - 12.12), 0, 1));

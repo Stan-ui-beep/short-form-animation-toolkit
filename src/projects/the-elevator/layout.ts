@@ -34,4 +34,4 @@ export const LANDING_NUMBERS: Array<{ k: number; text: string }> = [
 export const PLANE = { far: 0.62, stage: 1, near: 1.25 } as const;
 
 /** Where he stands for each beat (pelvis x). */
-export const MARK = { press: 562, wait: 430, giveUp: 560, decide: 745 } as const;
+export const MARK = { press: 562, wait: 430, giveUp: 560, decide: 770 } as const;

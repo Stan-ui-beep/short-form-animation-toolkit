@@ -99,6 +99,7 @@ function step(t0, { gain = 0.3, pitch = 1, pan = 0, bright = 1, bus = dry, wet =
 }
 cues.stepsBack.forEach((t, i) => step(t, { gain: 0.16, pitch: i % 2 ? 0.94 : 1, pan: -0.05, bright: 0.6 }));
 cues.walkToStairs.forEach((t, i) => step(t, { gain: 0.12, pitch: i % 2 ? 1 : 0.94, pan: 0.1, bright: 0.5 }));
+cues.footTaps.forEach((t, i) => step(t, { gain: 0.07, pitch: 1.25, pan: -0.05, bright: 0.9, wet: 0.15, seed: 900 + i }));
 
 // ---- Button: click + soft electronic beep at the press; four sharp jabs ------------------------------
 function click(t0, gain, seed) {

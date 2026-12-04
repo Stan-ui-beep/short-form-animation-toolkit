@@ -76,12 +76,19 @@ export const StairwellView: React.FC<{ t: number }> = ({ t }) => {
   ];
   carFaces.forEach(([pts, fill], i) => faces.push(<polygon key={`car${i}`} points={P.poly(pts)} fill="#050506" />));
   carFaces.forEach(([pts, fill], i) =>
-    faces.push(<polygon key={`carl${i}`} points={P.poly(pts)} fill={fill} opacity={0.72 * car} />));
+    faces.push(<polygon key={`carl${i}`} points={P.poly(pts)} fill={fill} opacity={0.95 * car} />));
+  // Details that make it read as an elevator car (and as empty): ceiling light, back handrail, door sill.
+  faces.push(<polygon key="carLight" fill="#ffffff" opacity={car}
+    points={P.poly([[E.x + 70, eh - 1, -50], [E.x + E.w - 70, eh - 1, -50], [E.x + E.w - 70, eh - 1, -CAR_DEPTH + 60], [E.x + 70, eh - 1, -CAR_DEPTH + 60]])} />);
+  faces.push(<polygon key="carRail" fill="#7f8a94" opacity={car}
+    points={P.poly([[E.x + 26, 300, -CAR_DEPTH + 2], [E.x + E.w - 26, 300, -CAR_DEPTH + 2], [E.x + E.w - 26, 314, -CAR_DEPTH + 2], [E.x + 26, 314, -CAR_DEPTH + 2]])} />);
+  faces.push(<polygon key="carSill" fill="#6c757e" opacity={car}
+    points={P.poly([[E.x, 1, 0], [E.x + E.w, 1, 0], [E.x + E.w, 1, -22], [E.x, 1, -22]])} />);
 
   // Lobby floor, with the car's cold light spilling out once the doors open.
   faces.push(<polygon key="floor" points={P.poly([[-1400, 0, 0], [2600, 0, 0], [2600, 0, 2400], [-1400, 0, 2400]])} fill="#09090a" />);
   faces.push(<polygon key="pool" points={P.poly([[E.x + 10, 0, 0], [E.x + E.w - 10, 0, 0], [E.x + E.w + 140, 0, 560], [E.x - 140, 0, 560]])}
-    fill="url(#sw-cold)" opacity={0.4 * car} />);
+    fill="url(#sw-cold)" opacity={0.7 * car} />);
 
   // Back wall with the elevator opening (even-odd hole), warm near the top, black below.
   const wallOuter = P.poly([[-1400, 0, 0], [END_X, 0, 0], [END_X, 2600, 0], [-1400, 2600, 0]]);
@@ -98,14 +105,17 @@ export const StairwellView: React.FC<{ t: number }> = ({ t }) => {
     faces.push(<polygon key="leafL" points={P.poly(leafL)} fill="#1e1f23" />);
     faces.push(<polygon key="leafR" points={P.poly(leafR)} fill="#22232780" />);
   }
-  const indY = hOf(E.indicator.cy);
+  // Indicator: enlarged in this distant plate (mounted over the casing top, below the sign) so the G
+  // stays legible on a phone; it flashes on the ding and keeps a faint red glow after.
+  const indY = hOf(E.indicator.cy) + 6;
+  const flash = Math.max(ding, t >= CUES.ding ? 0.35 : 0);
   faces.push(<polygon key="indPanel" fill="#060607"
-    points={P.poly([[E.indicator.cx - 75, indY - 25, 2], [E.indicator.cx + 75, indY - 25, 2], [E.indicator.cx + 75, indY + 25, 2], [E.indicator.cx - 75, indY + 25, 2]])} />);
+    points={P.poly([[E.indicator.cx - 115, indY - 40, 2], [E.indicator.cx + 115, indY - 40, 2], [E.indicator.cx + 115, indY + 40, 2], [E.indicator.cx - 115, indY + 40, 2]])} />);
   faces.push(
     <g key="ind" transform={P.planeMatrix([E.indicator.cx, indY, 3], [1, 0, 0], [0, -1, 0])} opacity={ind.level}>
-      <circle r={60} fill="url(#sw-red)" opacity={0.25 + 0.5 * ding} />
-      <text textAnchor="middle" dominantBaseline="central" fontFamily={DISPLAY_FONT_FAMILY} fontWeight={600} fontSize={36}
-        fill="#ff4a45" style={{ filter: `drop-shadow(0 0 6px ${PALETTE.accentRed})` }}>{ind.floor}</text>
+      <circle r={150} fill="url(#sw-red)" opacity={0.2 + 0.7 * flash} />
+      <text textAnchor="middle" dominantBaseline="central" fontFamily={DISPLAY_FONT_FAMILY} fontWeight={600} fontSize={82}
+        fill="#ff5a52" style={{ filter: `drop-shadow(0 0 ${8 + 10 * flash}px ${PALETTE.accentRed})` }}>{ind.floor}</text>
     </g>,
   );
   const signY = hOf(E.sign.cy);

@@ -22,6 +22,14 @@ export type Stepping = {
   /** Extra lift of the swinging foot at mid-swing, to clear stair nosings. */
   clearance?: number;
   scale?: number;
+  /**
+   * 'basic' (default, original behaviour) or 'natural': the swing foot toes off, the knee drives up
+   * and the foot comes down onto the tread; the pelvis dips on contact (weight acceptance), holds,
+   * then pushes up over the lead leg. 'natural' also reports `push` for the upper body.
+   */
+  gait?: 'basic' | 'natural';
+  /** 'natural' only: pelvis dip at foot contact, px at scale 1 (default 4). */
+  contactDip?: number;
 };
 
 /** Stair geometry: straight flights rising to the right, with landings after every `perFlight` steps. */
@@ -57,14 +65,17 @@ export type SteppingState = {
   feet: Record<Foot, Vec2>;
   /** 0–1 how far each foot is through its swing (0 = planted). */
   swing: Record<Foot, number>;
+  /** 'natural' gait: 0–1–0 push effort of the current step (0 at contact, peak mid-rise). */
+  push: number;
 };
 
 /** Evaluate foot positions and pelvis at time t. Deterministic, no state. */
 export function stepping(cfg: Stepping, t: number): SteppingState {
-  const swingDur = cfg.swing ?? 0.4;
+  const natural = cfg.gait === 'natural';
+  const swingDur = cfg.swing ?? (natural ? 0.34 : 0.4);
   const s = cfg.scale ?? 1;
   const standH = (cfg.standHeight ?? 200) * s;
-  const clearance = (cfg.clearance ?? 26) * s;
+  const clearance = (cfg.clearance ?? (natural ? 34 : 26)) * s;
   const plants = cfg.plants;
 
   const feet = {} as Record<Foot, Vec2>;
@@ -81,6 +92,17 @@ export function stepping(cfg: Stepping, t: number): SteppingState {
     const lift = Math.max(next.t - swingDur, lastT + 0.05);
     if (t < lift) { feet[f] = last; swing[f] = 0; continue; }
     const q = clamp((t - lift) / (next.t - lift), 0, 1);
+    swing[f] = q;
+    if (natural) {
+      // Toe-off, knee drive (rise to the target height early), reach, then set the foot down.
+      const px = ease.inOutSine(clamp((q - 0.05) / 0.8, 0, 1));
+      const py = ease.out(clamp(q / 0.7, 0, 1));
+      feet[f] = {
+        x: mix(last.x, next.at.x, px),
+        y: mix(last.y, next.at.y, py) - clearance * Math.pow(Math.sin(Math.PI * q), 1.2),
+      };
+      continue;
+    }
     const rising = next.at.y < last.y;
     // Rise early when stepping up (clear the nosing), then reach forward and settle.
     const yq = rising ? ease.outQuad(q) : ease.inOutSine(q);
@@ -88,7 +110,6 @@ export function stepping(cfg: Stepping, t: number): SteppingState {
       x: mix(last.x, next.at.x, ease.inOutSine(q)),
       y: mix(last.y, next.at.y, yq) - clearance * Math.sin(Math.PI * q),
     };
-    swing[f] = q;
   }
 
   // Pelvis anchors: at each plant, over the midpoint of the feet, standing on the LOWER foot;
@@ -112,10 +133,22 @@ export function stepping(cfg: Stepping, t: number): SteppingState {
   const bTime = times[Math.min(i + 1, times.length - 1)];
   const end = anchor(bTime);
   const p = clamp((t - times[i]) / Math.max(1e-6, bTime - times[i]), 0, 1);
+  if (natural) {
+    // Contact: a small dip as weight lands on the new foot; then the lead leg extends.
+    const r = clamp((p - 0.08) / 0.8, 0, 1);
+    const dip = (cfg.contactDip ?? 4) * s * Math.sin(Math.PI * clamp(p / 0.22, 0, 1)) * (i > 0 ? 1 : 0);
+    return {
+      pelvis: { x: mix(a.x, end.x, p - 0.06 * Math.sin(2 * Math.PI * p)), y: mix(a.y, end.y, ease.inOutSine(r)) + dip },
+      feet,
+      swing,
+      push: i > 0 && i < times.length - 1 ? Math.sin(Math.PI * r) : 0,
+    };
+  }
   return {
     pelvis: { x: mix(a.x, end.x, ease.inOutSine(p)), y: mix(a.y, end.y, ease.outQuad(p)) },
     feet,
     swing,
+    push: 0,
   };
 }
 

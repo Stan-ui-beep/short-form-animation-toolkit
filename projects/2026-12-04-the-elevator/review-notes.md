@@ -1,6 +1,35 @@
 # Review notes — The Elevator
 
-## Preview v1 — 2026-12-04 (Gate C: awaiting the user's review)
+## Preview v2 — 2026-12-04 (Gate C: awaiting the user's review)
+
+- File: `the-elevator-preview-v2.mp4` (half-size), chat attachment + Google Drive. No full-resolution render.
+- Render: `npm run sound:the-elevator && npm run preview -- TheElevator out/the-elevator-preview-v2.mp4`
+
+### User feedback on v1 → diagnosis → change
+| Feedback | Diagnosis | Change (environment, lighting, typography, story, message and runtime unchanged) |
+|---|---|---|
+| Stair climbing looks floating/mechanical | Swing foot slid on a low diagonal (no knee drive); pelvis rose before weight transfer; arms hung still; lean constant; 0.05 s double support | New opt-in `gait: 'natural'` in `src/lib/rig/climb.ts` (default unchanged): toe-off, knee drive, foot set down onto the tread, 0.34 s swing; pelvis dips on contact, then pushes up over the lead leg. Upper body driven by the legs: lean deepens on each push, head counters, arms counter-swing. Decision mark moved 25 px nearer the first step (4B camera shifted with it) so the first step is not a lunge |
+| Waiting poses not distinct enough | Rigid hold 1.35–3.0 s; time-lapse poses had similar silhouettes | Same beat times, distinct silhouettes: **hopeful** (two eager bounces, head up) → **patient** (hands clasped behind back) → **impatient** (hand on hip, four fast foot taps, leaning at the doors) → **irritated** (arms folded, hip cocked, heavy sigh) → **exasperated** (head back, hands flung up, dropped) → **frustrated** (slumped against the wall, foot jiggling) → jabs that grow harder, the whole body thrown in |
+| Staircase discovery too subtle; weak hesitation/decision | 7.0 s was a small head tilt; 4A/4B poses barely changed | Double-take at 6.93–7.00 (glance, then snap) with a whole-body startle; drawn-forward lean and a tentative first step in 3B; in 4A he looks up the flight, then twists back to the elevator with his weight sliding back toward it (tempted), holds, and turns sharply away; in 4B a deep breath, a committing nod and closing hands before the step |
+| G and empty car hard to read on a phone | G was ≈12 px at preview size, seen at a steep angle; car read as a lit panel | 6A only: indicator panel and G enlarged (fills the space between the casing top and the sign), red flash on the ding with a lasting faint glow; car brighter with a stronger cold floor spill, plus a ceiling light, back handrail and door sill so it reads as an empty elevator car |
+| (sound) | New foot taps were silent | Three soft taps at 3.60 / 3.72 / 3.84 (`cues.json` `footTaps`); everything else unchanged |
+
+### Verified technical QC (v2)
+| Check | Result |
+|---|---|
+| Format | 540 × 960, 60 fps, 1080 frames, 18.000 s; H.264 High + AAC LC 48 kHz stereo; decodes cleanly |
+| Loudness | −15.1 LUFS integrated, LRA 9.9 LU, true peak −1.4 dBFS |
+| Cuts | spikes at the 9 planned cuts and the wipe; one deliberate action spike at 6.98 (the double-take snap); 5A camera move smooth |
+| Rig checks | climb planted-foot drift 0.00 px, sole error 0.00 px, max leg stretch 94.5 %; Never Locked rig hash unchanged |
+| Typecheck | pass |
+
+### Still open for review
+- 5C: the warm wall and the "05" passing behind him (unchanged from v1).
+- At toe-off on each step the trailing shin lifts almost level for 1–2 frames (the foot must clear the riser);
+  most visible in the 5A close-up at ≈12.3 s.
+
+
+## Preview v1 — 2026-12-04 (reviewed: visual direction approved; animation revision requested)
 
 - File: `the-elevator-preview-v1.mp4` (half-size preview), sent as a chat attachment and uploaded to
   Google Drive ("Short-form animation renders"). No full-resolution render has been made.
