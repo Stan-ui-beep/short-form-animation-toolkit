@@ -114,34 +114,50 @@ export const Sofa: React.FC<{x: number; y: number; tilt?: number; tone?: number}
 };
 
 /** Step ladder; (x, y) bottom-centre, h tall. */
-export const Ladder: React.FC<{x: number; y: number; h: number; color: string}> = ({x, y, h, color}) => {
+export const Ladder: React.FC<{x: number; y: number; h: number; color: string; edge?: string}> = ({x, y, h, color, edge = '#2a221c'}) => {
+  // A wooden stepladder seen from the front: two rails, rungs, a top cap and the rear legs behind.
+  const railX = (side: -1 | 1, yy: number) => x + side * (32 - (20 * (y - yy)) / h);
   const rungs = [];
   for (let k = 1; k < 6; k++) {
     const ry = y - (h * k) / 6;
-    const half = 30 - k * 3;
-    rungs.push(<line key={k} x1={x - half} y1={ry} x2={x + half} y2={ry} stroke={color} strokeWidth={5} />);
+    rungs.push(
+      <g key={k}>
+        <line x1={railX(-1, ry)} y1={ry + 1.5} x2={railX(1, ry)} y2={ry + 1.5} stroke={edge} strokeWidth={7} opacity={0.6} />
+        <line x1={railX(-1, ry)} y1={ry} x2={railX(1, ry)} y2={ry} stroke={color} strokeWidth={5} />
+      </g>,
+    );
   }
+  const rail = (side: -1 | 1) => (
+    <g>
+      <line x1={x + side * 32} y1={y} x2={x + side * 12} y2={y - h} stroke={edge} strokeWidth={10} strokeLinecap="round" />
+      <line x1={x + side * 32} y1={y} x2={x + side * 12} y2={y - h} stroke={color} strokeWidth={7} strokeLinecap="round" />
+    </g>
+  );
   return (
     <g>
-      <line x1={x - 32} y1={y} x2={x - 12} y2={y - h} stroke={color} strokeWidth={7} strokeLinecap="round" />
-      <line x1={x + 32} y1={y} x2={x + 12} y2={y - h} stroke={color} strokeWidth={7} strokeLinecap="round" />
+      {/* rear legs */}
+      <line x1={x - 22} y1={y} x2={x - 10} y2={y - h + 6} stroke={edge} strokeWidth={6} opacity={0.8} />
+      <line x1={x + 22} y1={y} x2={x + 10} y2={y - h + 6} stroke={edge} strokeWidth={6} opacity={0.8} />
+      {rail(-1)}
+      {rail(1)}
       {rungs}
+      <rect x={x - 19} y={y - h - 6} width={38} height={8} rx={2} fill={color} stroke={edge} strokeWidth={2} />
     </g>
   );
 };
 
 /** Round fruit / tin items that can roll. */
-export const Item: React.FC<{p: Vec; kind: 'orange' | 'tin' | 'apple'; rot?: number; tone?: number}> = ({p, kind, rot = 0, tone = 1}) => {
+export const Item: React.FC<{p: Vec; kind: 'orange' | 'tin' | 'apple'; rot?: number; tone?: number; size?: number}> = ({p, kind, rot = 0, tone = 1, size = 1}) => {
   if (kind === 'tin')
     return (
-      <g transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${deg(rot).toFixed(1)})`}>
+      <g transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) rotate(${deg(rot).toFixed(1)}) scale(${size})`}>
         <rect x={-8} y={-11} width={16} height={22} rx={3} fill={`rgb(${Math.round(150 * tone)},${Math.round(150 * tone)},${Math.round(156 * tone)})`} />
         <rect x={-8} y={-4} width={16} height={9} fill={`rgb(${Math.round(120 * tone)},${Math.round(70 * tone)},${Math.round(60 * tone)})`} />
       </g>
     );
   const col = kind === 'orange' ? [196, 120, 52] : [150, 52, 44];
   return (
-    <g transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)})`}>
+    <g transform={`translate(${p.x.toFixed(2)} ${p.y.toFixed(2)}) scale(${size})`}>
       <circle r={9} fill={`rgb(${col.map((c) => Math.round(c * tone)).join(',')})`} />
       <circle cx={-3} cy={-3} r={3} fill="#fff" opacity={0.18 * tone} />
     </g>

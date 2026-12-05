@@ -31,9 +31,11 @@ export const S08: React.FC<{t: number}> = ({t}) => {
   const force = smootherstep(progress(t, 28.3, 29.15)); // the effort of putting the smile back on
   const falter = Math.sin(Math.PI * progress(t, 28.72, 29.0)); // it slips once
   const lift = force - 0.35 * falter;
-  const tremor = wobble(t * 3.2, 4) * 0.05 * force;
+  const tremor = wobble(t * 5.5, 4) * 0.06 * force; // the effort shows: the held expression trembles
   const exhausted = face({open: 0.4, browAngle: -11, browLift: -0.5, pupil: {x: -0.4, y: 2.2}, shiftY: 4});
-  const forced = face({open: 0.62, smile: 0.66, browLift: 2.4, browAngle: -5, pupil: {x: 0, y: 0.2}, shiftY: 0});
+  // forced cheer: the lower lids push up into the familiar "smile", but the upper lids stay heavy and the brows
+  // keep their worried tilt — it reads as effort, not happiness. Pupils stay visible.
+  const forced = face({open: 0.42, smile: 0.5, browLift: 2.2, browAngle: -13, pupil: {x: 0.2, y: 0.6}, shiftY: 1.5});
   const f0 = faceKeys(t, [
     [a, exhausted],
     [28.3, {...exhausted, open: 0.36, pupil: {x: 0.3, y: 2.4}}],
@@ -43,7 +45,7 @@ export const S08: React.FC<{t: number}> = ({t}) => {
     open: lerp(f0.open, forced.open, lift),
     smile: Math.max(0, lerp(0, forced.smile ?? 0, lift) + tremor),
     browLift: lerp(f0.browLift, forced.browLift, lift),
-    browAngle: lerp(f0.browAngle, forced.browAngle, Math.min(1, lift)),
+    browAngle: lerp(f0.browAngle, forced.browAngle, Math.min(1, lift)) + tremor * 12,
     pupil: {x: lerp(f0.pupil.x, 0, lift), y: lerp(f0.pupil.y, 0.2, lift)},
     shiftY: lerp(f0.shiftY ?? 0, 0, lift),
   };

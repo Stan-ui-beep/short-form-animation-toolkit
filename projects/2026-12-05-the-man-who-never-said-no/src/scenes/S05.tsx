@@ -25,7 +25,7 @@ const F = 1.5;
 const G = GROUND_S / F;
 const HOUSE = {x0: 380, x1: 820};
 const DOOR = {x: 560, w: 80, h: 372};
-const NOTE = {x: DOOR.x + DOOR.w / 2, y: FAC_BASE / F - 232, w: 30, h: 36};
+const NOTE = {x: DOOR.x + DOOR.w / 2, y: FAC_BASE / F - 236, w: 50, h: 40};
 
 // ------------------------------------------------------------ wide: arrival and knocks
 const arrive = (t: number) => {
@@ -90,20 +90,26 @@ const House: React.FC = () => {
   );
 };
 
-const NoteSmall: React.FC<{t: number}> = ({t}) => (
-  <g transform={`translate(${NOTE.x} ${NOTE.y}) rotate(${(-2 + wobble(t * 0.7, 3) * 1.2).toFixed(2)})`}>
-    <rect x={-NOTE.w / 2} y={-NOTE.h / 2} width={NOTE.w} height={NOTE.h} fill="#d8d4ca" />
-    <rect x={-6} y={-NOTE.h / 2 - 3} width={12} height={6} fill="#c9c2a8" opacity={0.8} />
-    {[0, 1, 2].map((i) => (
-      <rect key={i} x={-10} y={-8 + i * 7} width={i === 1 ? 12 : 20} height={1.6} fill="#3a3942" opacity={0.6} />
-    ))}
+/** The paper note taped to the door, with the real handwriting (same text, font and proportions as the insert). */
+const NoteOnDoor: React.FC<{x: number; y: number; t: number; fill?: string; ink?: string}> = ({x, y, t, fill = '#d8d4ca', ink = '#2b2a35'}) => (
+  <g transform={`translate(${x} ${y}) rotate(${(-2.2 + wobble(t * 0.7, 3) * 0.8).toFixed(2)})`}>
+    <rect x={-NOTE.w / 2 + 1} y={-NOTE.h / 2 + 1.5} width={NOTE.w} height={NOTE.h} fill="#000" opacity={0.3} />
+    <rect x={-NOTE.w / 2} y={-NOTE.h / 2} width={NOTE.w} height={NOTE.h} fill={fill} />
+    <rect x={-5} y={-NOTE.h / 2 - 2.5} width={10} height={5} fill="#c9c2a8" opacity={0.8} />
+    <text fontFamily={NOTE_FONT} fontWeight={500} fontSize={8.2} textAnchor="middle" fill={ink}>
+      {NOTE_TEXT.map((l, i) => (
+        <tspan key={l} x={0} y={-6.8 + i * 9}>
+          {l}
+        </tspan>
+      ))}
+    </text>
   </g>
 );
 
 const Wide: React.FC<{t: number}> = ({t}) => {
   const [a, b] = SHOT.s05Arrive;
   const e = easeCamera(progress(t, a, b + 0.6));
-  const cam = {dolly: lerp(0.1, 0.2, e), offset: {x: lerp(60, 230, e), y: lerp(140, 160, e)}};
+  const cam = {dolly: lerp(0.1, 0.3, e), offset: {x: lerp(60, 250, e), y: lerp(140, 190, e)}};
   const p = arrive(t);
   return (
     <AbsoluteFill>
@@ -111,7 +117,7 @@ const Wide: React.FC<{t: number}> = ({t}) => {
         <House />
         <g transform={`scale(${F})`}>
           <Door x={DOOR.x} y={FAC_BASE / F} w={DOOR.w} h={DOOR.h} open={0} panel="#4b3a32" frame="#26232b" inside="#000" />
-          <NoteSmall t={t} />
+          <NoteOnDoor x={NOTE.x} y={NOTE.y} t={t} />
         </g>
       </StreetBack>
       <Subject cam={cam} F={F} defs={<SoftShadowFilter id="s5sh" sd={6} />}>
@@ -203,7 +209,7 @@ const DOOR2 = {x: 196, w: 84, h: 372};
 const React5: React.FC<{t: number}> = ({t}) => {
   const [a, b] = SHOT.s05React;
   const e = easeCamera(progress(t, a, b + 0.4));
-  const cam = {dolly: lerp(0, 0.05, e), offset: {x: lerp(0, -20, e), y: lerp(0, 20, e)}};
+  const cam = {dolly: lerp(0, 0.05, e), offset: {x: lerp(70, 60, e), y: lerp(0, 20, e)}};
   const lower = easeInOutSine(progress(t, a + 0.15, a + 0.95));
   const breath = Math.sin((t - a) * Math.PI * 2 * 0.45) * 1.2;
   const sh = shoulders(P2X, G2, 0, -0.02, 0, -2 - lower * 6 + breath);
@@ -229,12 +235,7 @@ const React5: React.FC<{t: number}> = ({t}) => {
         {/* the door behind him to the right, the note at eye level */}
         <rect x={DOOR2.x - 30} y={G2 - DOOR2.h - 60} width={DOOR2.w + 200} height={DOOR2.h + 80} fill="#2e2f3a" />
         <Door x={DOOR2.x} y={G2 - 6} w={DOOR2.w} h={DOOR2.h} open={0} panel="#46362f" frame="#22212a" inside="#000" />
-        <g transform={`translate(${DOOR2.x + DOOR2.w / 2} ${G2 - 230}) rotate(${(-2 + wobble(t * 0.7, 3) * 0.8).toFixed(2)})`}>
-          <rect x={-15} y={-18} width={30} height={36} fill="#cfcbc2" />
-          {[0, 1, 2].map((i) => (
-            <rect key={i} x={-10} y={-8 + i * 7} width={i === 1 ? 12 : 20} height={1.6} fill="#3a3942" opacity={0.6} />
-          ))}
-        </g>
+        <NoteOnDoor x={DOOR2.x + DOOR2.w / 2} y={G2 - 236} t={t} fill="#d3cfc6" />
         <Figure pose={pose} id="p" pal={FIG.evening} watch />
       </Subject>
       <Grade color="#4a548a" opacity={0.16} />

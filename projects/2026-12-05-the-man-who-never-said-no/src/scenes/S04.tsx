@@ -70,7 +70,8 @@ const Couch: React.FC<{t: number}> = ({t}) => {
 };
 
 // ------------------------------------------------------------ 4b: holding a ladder
-const LADDER = {x: 470, h: 150};
+const LADDER = {x: 480, h: 220};
+const WALL = {x0: 380, x1: 780, h: 720};
 const Ladder4: React.FC<{t: number}> = ({t}) => {
   const [a, b] = SHOT.s04Ladder;
   const watch = keys(t, [
@@ -82,11 +83,12 @@ const Ladder4: React.FC<{t: number}> = ({t}) => {
   const shake = wobble(t * 3, 9) * 1.2;
   const p = walkPose({
     t,
-    x0: 392,
+    x0: 384,
     legs: [],
     ground: G,
     stride: 40,
     drop: 6,
+    lean: 0.09,
     shrug: -6,
     headDrop: 5 + watch * 4,
     headTilt: 0.06,
@@ -102,9 +104,9 @@ const Ladder4: React.FC<{t: number}> = ({t}) => {
     turn: 0.35,
     hands: (sh) => {
       const rail = (y: number) => ({x: LADDER.x - 32 + (20 * (G - y)) / LADDER.h + shake, y});
-      const L = rail(G - 112);
-      const R = rail(G - 70);
-      return {L: mix(L, {x: sh.neck.x - 6, y: sh.neck.y + 64}, watch), R};
+      const L = rail(G - 168);
+      const R = rail(G - 118);
+      return {L: mix(L, {x: sh.neck.x + 4, y: sh.neck.y + 58}, watch), R};
     },
   });
   // the person on the ladder, changing a wall-lamp bulb
@@ -131,10 +133,19 @@ const Ladder4: React.FC<{t: number}> = ({t}) => {
     <AbsoluteFill>
       <StreetBack id="s4b" look={LOOK} cam={cam} seed={47} t={t} />
       <Subject cam={cam} F={F} defs={<SoftShadowFilter id="s4sh" sd={5} />}>
-        {/* wall lamp being repaired */}
-        <rect x={lampP.x - 4} y={lampP.y - 70} width={8} height={60} fill="#1e1914" />
-        <path d={`M${lampP.x - 22} ${lampP.y - 14} L${lampP.x + 22} ${lampP.y - 14} L${lampP.x + 14} ${lampP.y + 6} L${lampP.x - 14} ${lampP.y + 6} Z`} fill="#3a2e24" />
-        <Ladder x={LADDER.x} y={G} h={LADDER.h} color="#7a6a58" />
+        {/* the building wall the lamp is mounted on (taller than the background facades) */}
+        <rect x={WALL.x0} y={G - WALL.h} width={WALL.x1 - WALL.x0} height={WALL.h} fill={LOOK.facade.walls[1]} />
+        <rect x={WALL.x0} y={G - WALL.h} width={10} height={WALL.h} fill={LOOK.facade.shadow} opacity={0.5} />
+        <rect x={WALL.x0} y={G - 14} width={WALL.x1 - WALL.x0} height={14} fill={LOOK.facade.trim} />
+        <rect x={WALL.x0 + 30} y={G - WALL.h + 60} width={70} height={110} fill={LOOK.facade.window} />
+        <rect x={WALL.x0 + 24} y={G - WALL.h + 170} width={82} height={7} fill={LOOK.facade.trim} />
+        {/* wall lamp being repaired: bracket fixed to the wall */}
+        <rect x={lampP.x - 3} y={lampP.y - 46} width={6} height={30} fill="#1e1914" />
+        <rect x={lampP.x - 3} y={lampP.y - 46} width={40} height={5} fill="#1e1914" />
+        <rect x={lampP.x + 34} y={lampP.y - 56} width={10} height={26} rx={2} fill="#1e1914" />
+        <path d={`M${lampP.x - 18} ${lampP.y - 16} L${lampP.x + 18} ${lampP.y - 16} L${lampP.x + 12} ${lampP.y + 4} L${lampP.x - 12} ${lampP.y + 4} Z`} fill="#3a2e24" />
+        <ellipse cx={lampP.x} cy={lampP.y + 6} rx={7} ry={5} fill="#d9c9a0" opacity={0.7} />
+        <Ladder x={LADDER.x} y={G} h={LADDER.h} color="#c9b08a" edge="#3a2a1e" />
         <Figure pose={w.pose} id="w" pal={FIG.golden} outfit="scarf" cast={null} contact={null} />
         <Figure pose={p.pose} id="p" pal={FIG.golden} watch cast={cast(0.3)} contact={{ground: G, opacity: 0.3}} shadowFilter="s4sh" />
       </Subject>
