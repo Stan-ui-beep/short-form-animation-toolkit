@@ -1,97 +1,52 @@
+// OBSESSION choreography — v2 (Preview v2 revision, 2026-12-05).
+// Timings, counters and staging follow storyboard rev 2; this file only shapes *how* bodies move.
 import {
-  CONTROLLED,
-  EXPLOSIVE,
   Key,
-  RepPhases,
+  RepStyle,
   clamp,
+  deriv,
   easeInOutSine,
   easeInQuad,
   easeOutQuad,
   keys,
   lerp,
   progress,
-  repHeight,
+  repCurve,
+  smootherstep,
   wobble,
 } from '../../../src/lib/motion';
-import {ARM_LEN, BodySpec, Face, LegSpec, NEUTRAL_FACE, Pose, Vec, buildPose, feetY} from '../../../src/lib/rig';
+import {ARM_LEN, BodySpec, Face, LEG_LEN, LegSpec, NEUTRAL_FACE, Pose, RIG, Vec, buildPose, feetY} from '../../../src/lib/rig';
 import * as T from './timeline';
 
-// ---------- shared pose builders ----------
+export interface CharacterFrame {
+  pose: Pose;
+  depth: number; // 1 = station plane; < 1 = upstage
+  anchor: Vec; // feet point the depth scale is applied around
+  anchorTo: Vec; // where that point lands after depth scaling
+  brightness: number;
+  shadowOpacity: number;
+}
 
-const hangLegs = (flex = 0, tuck = 0, splay = 0): {L: LegSpec; R: LegSpec} => ({
-  // legs together, ankles crossed (left foot crosses right), slight knee bend toward camera
-  L: {thighAngle: 0.0 - splay, thighFlex: 0.1 + tuck, shinAngle: 0.075 - splay * 0.5, shinFlex: 0.16 + flex},
-  R: {thighAngle: -0.0 + splay, thighFlex: 0.1 + tuck * 0.9, shinAngle: -0.075 + splay * 0.5, shinFlex: 0.16 + flex},
-});
-
-const hangSpec = (cx: number, p: number, face: Face, extra: Partial<BodySpec> = {}): BodySpec => ({
-  neck: {x: cx, y: lerp(T.HANG_NECK, T.TOP_NECK, p)},
-  lean: 0,
-  torsoFlex: 0,
-  headTilt: 0,
-  headDrop: 0,
-  hands: {L: {x: cx - T.GRIP_HALF, y: T.BAR_Y + 1}, R: {x: cx + T.GRIP_HALF, y: T.BAR_Y + 1}},
-  legs: hangLegs(),
-  face,
-  gripping: true,
-  ...extra,
-});
-
-const shift = (pose: Pose, dx: number, dy: number): Pose => {
-  const m = (v: Vec) => ({x: v.x + dx, y: v.y + dy});
-  return {
-    ...pose,
-    head: m(pose.head),
-    neck: m(pose.neck),
-    hip: m(pose.hip),
-    shL: m(pose.shL),
-    shR: m(pose.shR),
-    elL: m(pose.elL),
-    elR: m(pose.elR),
-    haL: m(pose.haL),
-    haR: m(pose.haR),
-    hipL: m(pose.hipL),
-    hipR: m(pose.hipR),
-    knL: m(pose.knL),
-    knR: m(pose.knR),
-    ftL: m(pose.ftL),
-    ftR: m(pose.ftR),
-  };
-};
-
-/** Arms by angle from straight down (outward positive), for released / standing poses. */
-const armHands = (neck: Vec, angleL: number, angleR: number, reach = 0.97): {L: Vec; R: Vec} => {
-  const len = ARM_LEN * reach;
-  const shL = {x: neck.x - 21, y: neck.y};
-  const shR = {x: neck.x + 21, y: neck.y};
-  return {
-    L: {x: shL.x - Math.sin(angleL) * len, y: shL.y + Math.cos(angleL) * len},
-    R: {x: shR.x + Math.sin(angleR) * len, y: shR.y + Math.cos(angleR) * len},
-  };
-};
-
-// relaxed arms: almost straight, hands just clear of the hips
+// ------------------------------------------------------------------ helpers
+const bump = (t: number, a: number, b: number) => (t <= a || t >= b ? 0 : Math.sin(Math.PI * progress(t, a, b)));
+const face = (f: Partial<Face>): Face => ({...NEUTRAL_FACE, ...f, pupil: {...NEUTRAL_FACE.pupil, ...(f.pupil ?? {})}});
+const FOOT_Y = T.FLOOR_Y - RIG.limbW / 2; // foot centre when planted
 const REST_ARM = {x: 40, y: Math.sqrt((ARM_LEN * 0.985) ** 2 - (40 - 21) ** 2)};
 
-const pathHands = (neckX: number, d: {armX: number; armY: number}) => ({
-  L: {x: neckX - d.armX, y: d.armY},
-  R: {x: neckX + d.armX, y: d.armY},
+const hangLegs = (flex = 0, tuck = 0, splay = 0): {L: LegSpec; R: LegSpec} => ({
+  // legs together, ankles crossed, slight knee bend toward camera
+  L: {thighAngle: -splay, thighFlex: 0.1 + tuck, shinAngle: 0.075 - splay * 0.5, shinFlex: 0.16 + flex},
+  R: {thighAngle: splay, thighFlex: 0.1 + tuck * 0.9, shinAngle: -0.075 + splay * 0.5, shinFlex: 0.16 + flex},
 });
 
-/** Builds a free-standing pose and plants the lowest foot on `floor` (or at `feetAt`). */
-const planted = (spec: BodySpec, feetAt: number): Pose => {
-  const p = buildPose(spec);
-  return shift(p, 0, feetAt - feetY(p));
-};
+const standLegs = (): {L: LegSpec; R: LegSpec} => ({
+  L: {thighAngle: 0.0, thighFlex: 0.02, shinAngle: 0.0, shinFlex: 0.02},
+  R: {thighAngle: -0.0, thighFlex: 0.02, shinAngle: 0.0, shinFlex: 0.02},
+});
 
 const squatLegs = (s: number): {L: LegSpec; R: LegSpec} => ({
   L: {thighAngle: -0.32 * s, thighFlex: 0.5 * s, shinAngle: 0.18 * s, shinFlex: 0.08 * s},
   R: {thighAngle: 0.32 * s, thighFlex: 0.5 * s, shinAngle: -0.18 * s, shinFlex: 0.08 * s},
-});
-
-const standLegs = (): {L: LegSpec; R: LegSpec} => ({
-  L: {thighAngle: 0.03, thighFlex: 0.02, shinAngle: 0.0, shinFlex: 0.02},
-  R: {thighAngle: -0.03, thighFlex: 0.02, shinAngle: 0.0, shinFlex: 0.02},
 });
 
 const blendLegs = (a: {L: LegSpec; R: LegSpec}, b: {L: LegSpec; R: LegSpec}, x: number) => {
@@ -104,317 +59,409 @@ const blendLegs = (a: {L: LegSpec; R: LegSpec}, b: {L: LegSpec; R: LegSpec}, x: 
   return {L: m(a.L, b.L), R: m(a.R, b.R)};
 };
 
-const face = (f: Partial<Face>): Face => ({...NEUTRAL_FACE, ...f, pupil: {...NEUTRAL_FACE.pupil, ...(f.pupil ?? {})}});
+const shift = (pose: Pose, dx: number, dy: number): Pose => {
+  const m = (v: Vec) => ({x: v.x + dx, y: v.y + dy});
+  const out = {...pose} as Pose;
+  (['head', 'neck', 'hip', 'shL', 'shR', 'elL', 'elR', 'haL', 'haR', 'hipL', 'hipR', 'knL', 'knR', 'ftL', 'ftR'] as const).forEach(
+    (k) => ((out as unknown as Record<string, Vec>)[k] = m(pose[k])),
+  );
+  return out;
+};
 
-/**
- * Release → drop → landing absorb, shared by Motivation and Discipline.
- * Returns the vertical feet position and the absorb amount (0..1) and arm angle.
- */
-const dropPhase = (t: number, release: number, hangFeet: number) => {
+/** Cross-blend between two poses (joints + face) for clean hand-offs between motion phases. */
+const blendPose = (a: Pose, b: Pose, x: number): Pose => {
+  if (x <= 0) return a;
+  if (x >= 1) return b;
+  const k = smootherstep(x);
+  const m = (u: Vec, v: Vec) => ({x: lerp(u.x, v.x, k), y: lerp(u.y, v.y, k)});
+  const out = {...b} as Pose;
+  (['head', 'neck', 'hip', 'shL', 'shR', 'elL', 'elR', 'haL', 'haR', 'hipL', 'hipR', 'knL', 'knR', 'ftL', 'ftR'] as const).forEach(
+    (j) => ((out as unknown as Record<string, Vec>)[j] = m(a[j], b[j])),
+  );
+  return out;
+};
+
+/** Builds a free-standing pose and puts its lowest foot at `feetAt`. */
+const planted = (spec: BodySpec, feetAt: number): Pose => {
+  const p = buildPose({armStraight: 1, ...spec});
+  return shift(p, 0, feetAt - feetY(p));
+};
+
+const armHands = (neck: Vec, angleL: number, angleR: number, reach = 0.985): {L: Vec; R: Vec} => {
+  const len = ARM_LEN * reach;
+  return {
+    L: {x: neck.x - 21 - Math.sin(angleL) * len, y: neck.y + Math.cos(angleL) * len},
+    R: {x: neck.x + 21 + Math.sin(angleR) * len, y: neck.y + Math.cos(angleR) * len},
+  };
+};
+
+/** Neck height that puts the hips at the right height for planted feet (with knee bend `squat` px). */
+const neckForFeet = (hipX: number, feet: {L: Vec; R: Vec}, squat: number, torsoFlex: number) => {
+  const reach = (f: Vec, hx: number) => Math.sqrt(Math.max(0, (LEG_LEN * 0.995) ** 2 - (f.x - hx) ** 2));
+  const hipY = Math.min(feet.L.y - reach(feet.L, hipX - RIG.hipHalf), feet.R.y - reach(feet.R, hipX + RIG.hipHalf)) + squat;
+  return hipY - RIG.torso * (1 - 0.75 * torsoFlex);
+};
+
+// ------------------------------------------------------------------ hanging body (shared mechanics)
+interface HangOpts {
+  vel: number; // dp/dt
+  face: Face;
+  kick?: number; // 0..1 knee drive / kip
+  tuck?: number; // 0..1 eager knee tuck
+  dx?: number; // lateral offset (instability / tremble)
+  dy?: number;
+  headTilt?: number;
+  headDrop?: number;
+  faceShiftY?: number;
+  tight?: number; // 0..1 legs locked together, hollow body (strict form)
+  breath?: number;
+}
+
+const hangBody = (cx: number, p: number, o: HangOpts): BodySpec => {
+  // scapulae: shoulders shrug up at dead hang, depress as the pull starts
+  const shrug = 7 * (1 - smootherstep(clamp(p / 0.3)));
+  const v = clamp(o.vel / 4, -1, 1);
+  const tight = o.tight ?? 0;
+  // secondary motion: knees answer the pull (drive) and trail on the way down
+  const drive = Math.max(0, v) * (0.12 - 0.07 * tight);
+  const trail = Math.max(0, -v) * 0.05;
+  const kick = o.kick ?? 0;
+  const tuck = o.tuck ?? 0;
+  const legs = hangLegs(drive + trail + 0.3 * kick, drive * 0.7 + 0.45 * kick + 0.3 * tuck, 0.03 * kick);
+  return {
+    neck: {x: cx + (o.dx ?? 0), y: lerp(T.HANG_NECK, T.TOP_NECK, p) + (o.dy ?? 0)},
+    lean: 0,
+    torsoFlex: clamp(0.07 * p + 0.03 * tight + (o.breath ?? 0) * 0.02, 0, 1), // chest toward the bar at the top
+    headTilt: o.headTilt ?? 0,
+    headDrop: (o.headDrop ?? 0) + shrug * 0.6,
+    hands: {L: {x: cx - T.GRIP_HALF, y: T.BAR_Y + 1}, R: {x: cx + T.GRIP_HALF, y: T.BAR_Y + 1}},
+    legs,
+    face: {...o.face, shiftY: (o.faceShiftY ?? 0) - 1.5 * clamp(p)},
+    gripping: true,
+    shrug,
+    elbowTuck: 0.6,
+  };
+};
+
+/** Release → drop → landing. Hands come down close to the body; knees absorb `absorbDepth`. */
+const dropPhase = (t: number, release: number, hangFeet: number, absorbDepth: number, absorbTime: number) => {
   const fall = easeInQuad(progress(t, release, release + 0.17));
   const feet = lerp(hangFeet, T.FLOOR_Y, fall);
+  const land = release + 0.17;
   const absorb = keys(t, [
-    [release + 0.17, 0],
-    [release + 0.29, 0.62, easeOutQuad],
-    [release + 0.62, 0.0, easeInOutSine],
+    [land, 0],
+    [land + 0.1, absorbDepth, easeOutQuad],
+    [land + absorbTime, 0, easeInOutSine],
   ]);
-  // hands come down close to the body (elbows bend), relative to the neck: x = outward, y = down
+  // arms swing down in front of the body: straight, foreshortened through shoulder height
   const armX = keys(t, [
     [release, T.GRIP_HALF],
-    [release + 0.2, 40, easeOutQuad],
-    [release + 0.55, REST_ARM.x, easeInOutSine],
+    [release + 0.06, T.GRIP_HALF + 2, easeOutQuad], // hands open and leave the bar
+    [release + 0.55, REST_ARM.x, smootherstep],
   ]);
   const armY = keys(t, [
     [release, T.BAR_Y + 1 - T.HANG_NECK],
-    [release + 0.2, -6, easeOutQuad],
-    [release + 0.55, REST_ARM.y, easeInOutSine],
+    [release + 0.06, T.BAR_Y - 2 - T.HANG_NECK, easeOutQuad],
+    [release + 0.55, REST_ARM.y, smootherstep],
   ]);
-  const arm = 0; // kept for callers that blend toward a resting angle
-  const landed = t >= release + 0.17;
-  // legs: hanging shape → straight during the fall, then the landing squat
-  const legs = landed
-    ? blendLegs(standLegs(), squatLegs(absorb), 1)
-    : blendLegs(hangLegs(), standLegs(), fall);
-  return {feet, absorb, arm, armX, armY, landed, fall, legs};
+  const landed = t >= land;
+  const legs = landed ? squatLegs(absorb) : blendLegs(hangLegs(), standLegs(), fall);
+  return {feet, absorb, armX, armY, landed, fall, legs};
 };
 
-// ---------- MOTIVATION ----------
+const pathHands = (neckX: number, d: {armX: number; armY: number}, swing = 0) => ({
+  L: {x: neckX - d.armX + swing, y: d.armY},
+  R: {x: neckX + d.armX + swing, y: d.armY},
+});
 
-const mPhases = (P: number, i: number): RepPhases =>
-  i < 3 ? {hold: 0.05, descent: 0.42, bottom: 0.03} : {hold: 0.02, descent: 0.45, bottom: 0.04};
-const mTopValue = (i: number) => [1, 1, 1, 0.97, 0.93, 0.9][i] ?? 1;
+// ------------------------------------------------------------------ MOTIVATION
+const M_STYLES: RepStyle[] = [
+  {hold: 0.04, descent: 0.4, bottom: 0.03, pullBias: 0.55}, // eager, bouncy
+  {hold: 0.04, descent: 0.4, bottom: 0.04, pullBias: 0.56},
+  {hold: 0.03, descent: 0.42, bottom: 0.09, pullBias: 0.62}, // first slowdown
+  {hold: 0.02, descent: 0.38, bottom: 0.15, pullBias: 0.68}, // rests at the bottom, grinds at the top
+  {hold: 0.02, descent: 0.36, bottom: 0.2, pullBias: 0.74},
+];
+const M_TOP = [1.04, 1.04, 1.02, 0.96, 0.92, 0.9];
+const mTopValue = (i: number) => M_TOP[i] ?? 1;
+const mRep = (t: number) => repCurve(t, T.M_TOPS, (_P, i) => M_STYLES[Math.min(i, M_STYLES.length - 1)], mTopValue);
 
-const M_FACE_KEYS = {
-  open: [[0, 1], [3.0, 0.95], [4.4, 0.75], [6.0, 0.6], [6.6, 0.32], [7.4, 0.22], [7.95, 0.5], [8.4, 0.42], [9.2, 0.45]] as Key[],
-  browAngle: [[0, -4], [2.5, -4], [4.4, -12], [6.4, -18], [7.8, -16], [8.6, -10]] as Key[],
-  browLift: [[0, 3], [2.5, 3], [4.0, 1], [6.4, 0]] as Key[],
-  pupilY: [[0, -1.8], [3.0, -1.5], [5.0, 0], [7.8, 0.6], [8.15, 2], [9.2, 2]] as Key[],
-};
+// energy drains rep by rep
+const M_ENERGY: Key[] = [[0, 1], [2.0, 0.95], [3.1, 0.7], [4.4, 0.45], [6.0, 0.25], [7.8, 0]];
 
-export interface CharacterFrame {
-  pose: Pose;
-  /** depth scale for the upstage walk (1 = station plane) */
-  depth: number;
-  /** screen-space anchor (feet) that the depth scale is applied around */
-  anchor: Vec;
-  /** world x the anchor is moved to after depth scaling */
-  anchorTo: Vec;
-  brightness: number;
-  shadowOpacity: number;
-}
+const M_FAIL_P: Key[] = [
+  [6.0, 0.9],
+  [6.42, 0.0, smootherstep],
+  [6.5, 0.0],
+  [6.74, 0.42, easeOutQuad], // kip-assisted start
+  [7.05, 0.64, easeOutQuad], // grinding
+  [7.13, 0.62],
+  [7.23, 0.69, easeOutQuad], // second surge with a leg kick
+  [7.33, 0.63],
+  [7.41, 0.66, easeOutQuad], // weaker third try
+  [7.5, 0.63],
+  [7.86, 0.0, easeInOutSine], // gives in: slow sink to dead hang
+];
 
-export const motivation = (t: number): CharacterFrame => {
+const motivationRaw = (t: number): CharacterFrame => {
   const cx = T.STATION_X.M;
-  const f = face({
-    open: keys(t, M_FACE_KEYS.open),
-    browAngle: keys(t, M_FACE_KEYS.browAngle),
-    browLift: keys(t, M_FACE_KEYS.browLift),
-    pupil: {x: 0, y: keys(t, M_FACE_KEYS.pupilY)},
-  });
-  const base: Omit<CharacterFrame, 'pose'> = {
-    depth: 1,
-    anchor: {x: cx, y: T.FLOOR_Y},
-    anchorTo: {x: cx, y: T.FLOOR_Y},
-    brightness: 1,
-    shadowOpacity: 1,
-  };
+  const base = {depth: 1, anchor: {x: cx, y: T.FLOOR_Y}, anchorTo: {x: cx, y: T.FLOOR_Y}, brightness: 1, shadowOpacity: 1};
+  const e = keys(t, M_ENERGY);
+  const lastTop = T.M_TOPS[T.M_TOPS.length - 1];
 
-  if (t < M_TOPS_LAST()) {
-    const r = repHeight(t, T.M_TOPS, mPhases, mTopValue);
-    // eager knee tuck on early pulls; kipping leg swing + sway on sloppy reps
-    const pulling = r.phase === 'pull' ? Math.sin(Math.PI * clamp((r.p - 0) / 1)) : 0;
-    const sloppy = r.seg >= 4 ? 1 : r.seg === 3 ? 0.75 : r.seg === 2 ? 0.3 : 0;
-    const eager = r.seg < 2 ? 1 : 0.4;
-    const swing = sloppy * Math.sin((t - T.M_TOPS[Math.max(0, r.seg)]) * 6.2);
+  if (t < lastTop) {
+    const r = mRep(t);
+    const vel = deriv((s) => mRep(s).p, t);
+    const pullArc = r.phase === 'pull' ? Math.sin(Math.PI * r.x) : 0;
+    const tired = 1 - e;
+    const f = face({
+      open: keys(t, [[0, 1], [3.0, 0.92], [4.4, 0.72], [6.0, 0.6]]) - 0.4 * tired * pullArc,
+      browAngle: keys(t, [[0, -3], [2.5, -4], [4.4, -12], [6.0, -16]]),
+      browLift: keys(t, [[0, 3], [2.5, 3], [4.0, 1], [6.0, 0]]),
+      pupil: {x: 0, y: lerp(-1.8, 0.5, tired) - 1.2 * pullArc},
+    });
     return {
       ...base,
       pose: buildPose(
-        hangSpec(cx, r.p, f, {
-          neck: {x: cx + swing * 9, y: lerp(T.HANG_NECK, T.TOP_NECK, r.p)},
-          lean: swing * 0.07,
-          headDrop: -2.5 * sloppy * pulling,
-          legs: hangLegs(0.1 * pulling, 0.32 * eager * pulling + 0.5 * sloppy * pulling, 0.05 * sloppy * Math.abs(swing)),
+        hangBody(cx, r.p, {
+          vel,
+          face: f,
+          kick: r.seg >= 2 ? tired * pullArc * pullArc : 0, // kipping replaces strict pulls as he tires
+          tuck: r.seg < 2 ? 0.8 * pullArc * pullArc : 0, // early: bouncy knee tuck
+          dx: tired * 3 * wobble(t, 8, 1.3),
+          headDrop: 6 * tired * (1 - clamp(r.p)), // head hangs between reps
+          faceShiftY: -3.5 * tired * clamp(r.p) * (r.phase === 'pull' ? 1 : 0.4), // craning for the bar
+          headTilt: 0.03 * tired * wobble(t, 5, 0.8),
         }),
       ),
     };
   }
 
   if (t < T.M_RELEASE) {
-    // failed sixth rep: drop quickly, slow grind, stall with tremble, sink, hang
-    const fl = T.M_FAIL;
-    let p = keys(t, [
-      [T.M_TOPS[T.M_TOPS.length - 1], mTopValue(5)],
-      [fl.descendEnd, 0, easeInOutSine],
-      [fl.stallStart, fl.height, easeOutQuad],
-      [fl.stallEnd, fl.height - 0.03],
-      [fl.sinkEnd, 0, easeInOutSine],
-    ]);
-    const strain = progress(t, fl.descendEnd + 0.2, fl.stallStart) * (1 - progress(t, fl.stallEnd, fl.sinkEnd));
-    p += strain * 0.025 * wobble(t, 3, 7.5);
-    const kick = t > fl.stallStart - 0.25 && t < fl.stallEnd + 0.1 ? Math.max(0, Math.sin((t - (fl.stallStart - 0.25)) * 9.5)) : 0;
-    const headDrop = keys(t, [[fl.sinkEnd - 0.1, 0], [T.M_RELEASE - 0.02, 6]]);
+    // failed sixth rep — kip, grind, two more surges, then a slow surrender
+    const pAt = (s: number) => keys(s, M_FAIL_P);
+    const strain = progress(t, 6.55, 6.8) * (1 - progress(t, 7.5, 7.75));
+    const p = pAt(t) + strain * 0.012 * wobble(t, 3, 7.5);
+    const kick = bump(t, 6.48, 6.76) ** 2 + 0.8 * bump(t, 7.1, 7.32) ** 2 + 0.4 * bump(t, 7.36, 7.5) ** 2;
+    const giveUp = progress(t, 7.5, 7.95);
+    const f = face({
+      open: keys(t, [[6.0, 0.6], [6.55, 0.3], [6.7, 0.12], [7.45, 0.12], [7.7, 0.35], [7.95, 0.45]]),
+      browAngle: keys(t, [[6.0, -16], [6.7, -22], [7.45, -22], [7.9, -14]]),
+      browLift: keys(t, [[6.5, 0], [6.8, 1.5], [7.45, 1.5], [7.9, -0.5]]),
+      pupil: {x: 0, y: lerp(-1.5, 2, giveUp)},
+    });
     return {
       ...base,
       pose: buildPose(
-        hangSpec(cx + strain * 1.5 * wobble(t, 8, 8), p, f, {
-          headDrop,
-          headTilt: strain * 0.02 * wobble(t, 5, 6),
-          legs: hangLegs(0.1 * kick, 0.45 * kick, 0.04 * kick),
+        hangBody(cx, p, {
+          vel: deriv(pAt, t),
+          face: f,
+          kick: clamp(kick),
+          dx: strain * 3 * wobble(t, 8, 8) + (1 - strain) * 1.5 * wobble(t, 9, 1.2),
+          dy: strain * 1.6 * wobble(t, 12, 9),
+          headTilt: strain * 0.04 * wobble(t, 5, 4),
+          headDrop: 8 * smootherstep(giveUp),
+          faceShiftY: -4 * strain + 5 * smootherstep(giveUp), // cranes up, then hangs his head
         }),
       ),
     };
   }
 
-  const hangFeet = feetY(buildPose(hangSpec(cx, 0, f)));
-  const d = dropPhase(t, T.M_RELEASE, hangFeet);
-
-  if (t < T.M_BENT.start + 0.0001 || !d.landed) {
-    const neck = {x: cx, y: 0};
-    return {
-      ...base,
-      pose: planted(
-        {
-          neck,
-          lean: 0,
-          torsoFlex: d.absorb * 0.3,
-          headTilt: 0,
-          headDrop: 6,
-          hands: pathHands(cx, d),
-          legs: d.legs,
-          face: f,
-          gripping: false,
-        },
-        d.feet,
-      ),
-    };
-  }
-
-  // bent over, hands on knees, shoulders heaving → straighten and turn away
-  const bendIn = easeInOutSine(progress(t, T.M_BENT.start, T.M_BENT.start + 0.3));
-  const bendOut = easeInOutSine(progress(t, T.M_TURN.start, T.M_TURN.end));
+  // ---- release, land heavily, a flash of frustration, hands on knees, turn, walk away
+  const hangFeet = feetY(buildPose(hangBody(cx, 0, {vel: 0, face: NEUTRAL_FACE})));
+  const d = dropPhase(t, T.M_RELEASE, hangFeet, 0.75, 0.5);
+  const look = bump(t, 8.22, 8.62); // looks back up at the bar
+  const shake = bump(t, 8.3, 8.6) * Math.sin((t - 8.3) * 2 * Math.PI * 5);
+  const bendIn = smootherstep(progress(t, 8.55, 8.9));
+  const bendOut = smootherstep(progress(t, T.M_TURN.start, T.M_TURN.end));
   const bend = bendIn * (1 - bendOut);
-  const breath = Math.sin((t - T.M_BENT.start) * 2 * Math.PI * 1.3) * bend;
-  const turn = easeInOutSine(progress(t, T.M_TURN.start + 0.05, T.M_TURN.end - 0.05));
-  const turnFace = {...f, visible: 1 - turn, shiftX: -15 * turn, shiftY: 9 * bend, pupil: {x: -2 * turn, y: f.pupil.y}};
+  const breathAmp = bend * keys(t, [[8.6, 1], [9.2, 0.6]]);
+  const breath = Math.sin((t - 8.55) * 2 * Math.PI * 1.4) * breathAmp;
+  const turn = smootherstep(progress(t, T.M_TURN.start + 0.05, T.M_TURN.end - 0.05));
+  const f = face({
+    open: keys(t, [[8.0, 0.45], [8.25, 0.55], [8.6, 0.5], [8.9, 0.35]]),
+    browAngle: keys(t, [[8.0, -14], [8.25, 12], [8.55, 12], [8.85, -10]]), // frustration, then defeat
+    pupil: {x: 0, y: lerp(lerp(2, -2.2, look), 2.2, bend)},
+    shiftX: 2.5 * shake - 15 * turn,
+    shiftY: -3 * look + 9 * bend,
+    visible: 1 - turn,
+  });
 
   if (t < T.M_WALK.start) {
     const legs = squatLegs(Math.max(d.absorb, 0.7 * bend));
-    const torsoFlex = Math.max(d.absorb * 0.3, 0.82 * bend + 0.04 * breath);
-    const tmp = planted(
-      {
-        neck: {x: cx, y: 0},
-        lean: 0,
-        torsoFlex,
-        headTilt: 0,
-        headDrop: 6 + 10 * bend,
-        hands: pathHands(cx, d),
-        legs,
-        face: turnFace,
-        gripping: false,
-      },
-      T.FLOOR_Y,
-    );
-    // hands slide down to the knees while bent
+    const torsoFlex = Math.max(d.absorb * 0.3, 0.82 * bend + 0.05 * breath);
+    const spec = (hands: {L: Vec; R: Vec}): BodySpec => ({
+      neck: {x: cx, y: -breath * 2.5},
+      lean: 0,
+      torsoFlex,
+      headTilt: 0.05 * shake,
+      headDrop: 6 + 10 * bend - 3 * look,
+      hands,
+      legs,
+      face: f,
+      gripping: false,
+      shrug: -2 * bend + 1.5 * breath,
+    });
+    const tmp = planted(spec(pathHands(cx, d)), T.FLOOR_Y);
     const onKnee = (side: 'L' | 'R') => {
       const kn = side === 'L' ? tmp.knL : tmp.knR;
       const free = side === 'L' ? tmp.haL : tmp.haR;
-      return {x: lerp(free.x, kn.x + (side === 'L' ? -2 : 2), bend), y: lerp(free.y, kn.y - 4, bend)};
+      return {x: lerp(free.x, kn.x + (side === 'L' ? -2 : 2), bend) - tmp.neck.x + cx, y: lerp(free.y, kn.y - 4, bend) - tmp.neck.y};
     };
-    const pose = planted(
-      {
-        neck: {x: cx, y: 0 - breath * 2},
-        lean: 0,
-        torsoFlex,
-        headTilt: 0,
-        headDrop: 6 + 10 * bend,
-        hands: {L: {x: onKnee('L').x - tmp.neck.x + cx, y: onKnee('L').y - tmp.neck.y}, R: {x: onKnee('R').x - tmp.neck.x + cx, y: onKnee('R').y - tmp.neck.y}},
-        legs,
-        face: turnFace,
-        gripping: false,
-      },
-      T.FLOOR_Y,
-    );
-    return {...base, pose};
+    return {...base, pose: planted(spec({L: onKnee('L'), R: onKnee('R')}), T.FLOOR_Y)};
   }
 
-  // walking away upstage, back to camera, never looking back
+  // walking away upstage: back to camera, slumped, heavy steps, never looks back
   const w = T.M_WALK;
   const depth = keys(t, [[w.start, 1], [w.start + 0.8, 0.975, easeInQuad], [w.end, w.depthEnd, (x) => x]]);
   const worldX = keys(t, [[w.start, cx], [w.start + 0.8, cx - 6, easeInQuad], [w.end, w.worldXEnd, (x) => x]]);
   const phi = ((t - w.start) / w.stepPeriod) * 2 * Math.PI;
-  const lift = (s: number) => Math.max(0, s);
-  const L = lift(Math.sin(phi));
-  const R = lift(-Math.sin(phi));
-  const sway = Math.sin(phi) * 3;
-  const startBlend = easeInOutSine(progress(t, w.start, w.start + 0.5));
+  const startBlend = smootherstep(progress(t, w.start, w.start + 0.5));
+  const L = Math.max(0, Math.sin(phi)) * startBlend;
+  const R = Math.max(0, -Math.sin(phi)) * startBlend;
+  const sway = Math.sin(phi) * 4 * startBlend;
   const legs = {
-    L: {thighAngle: 0.03, thighFlex: 0.3 * L * startBlend, shinAngle: 0, shinFlex: 0.35 * L * startBlend},
-    R: {thighAngle: -0.03, thighFlex: 0.3 * R * startBlend, shinAngle: 0, shinFlex: 0.35 * R * startBlend},
+    L: {thighAngle: 0.0, thighFlex: 0.3 * L, shinAngle: 0, shinFlex: 0.38 * L},
+    R: {thighAngle: -0.0, thighFlex: 0.3 * R, shinAngle: 0, shinFlex: 0.38 * R},
   };
-  const armSwing = Math.sin(phi) * 0.06 * startBlend;
+  const armSwing = Math.sin(phi) * 0.05 * startBlend;
   const pose = planted(
     {
       neck: {x: cx + sway, y: 0},
-      lean: -sway * 0.004,
-      torsoFlex: 0.06,
-      headTilt: 0,
-      headDrop: 9,
+      lean: -sway * 0.005,
+      torsoFlex: 0.08,
+      headTilt: 0.02 * Math.sin(phi * 0.5),
+      headDrop: 10,
       hands: armHands({x: cx + sway, y: 0}, 0.155 + armSwing, 0.155 - armSwing, 0.985 - 0.02 * Math.abs(Math.sin(phi))),
       legs,
-      face: {...turnFace, visible: 0},
+      face: {...f, visible: 0},
       gripping: false,
+      shrug: -3,
     },
     T.FLOOR_Y,
   );
-  const screenX = T.W / 2 + (worldX - T.W / 2) * depth;
-  const floorAt = T.HORIZON_Y + (T.FLOOR_Y - T.HORIZON_Y) * depth;
   return {
     pose,
     depth,
     anchor: {x: cx, y: T.FLOOR_Y},
-    anchorTo: {x: screenX, y: floorAt},
+    anchorTo: {x: T.W / 2 + (worldX - T.W / 2) * depth, y: T.HORIZON_Y + (T.FLOOR_Y - T.HORIZON_Y) * depth},
     brightness: lerp(1, 0.5, progress(depth, 1, w.depthEnd)),
     shadowOpacity: 1 - progress(depth, 1, 0.85),
   };
 };
 
-const M_TOPS_LAST = () => T.M_TOPS[T.M_TOPS.length - 1];
+// ------------------------------------------------------------------ DISCIPLINE
+const D_STYLE: RepStyle = {hold: 0.05, descent: 0.45, bottom: 0.06, pullBias: 0.52, descentBias: 0.45};
+const dRep = (t: number) => repCurve(t, T.D_TOPS, () => D_STYLE);
+const dFinalP = (t: number) => {
+  const lastTop = T.D_TOPS[T.D_TOPS.length - 1];
+  if (t <= lastTop) return dRep(t).p;
+  return keys(t, [[lastTop, 1], [lastTop + 0.075, 1.0], [T.D_DESCEND_END - 0.05, 0, smootherstep]]);
+};
+// two calm blinks once he is standing — composed, not exhausted
+const dBlink = (t: number) => 1 - 0.88 * (bump(t, 15.62, 15.76) + bump(t, 18.15, 18.29));
 
-// ---------- DISCIPLINE ----------
-
-const D_FACE: Face = face({open: 0.82});
-
-export const discipline = (t: number): CharacterFrame => {
+const disciplineRaw = (t: number): CharacterFrame => {
   const cx = T.STATION_X.D;
   const base = {depth: 1, anchor: {x: cx, y: T.FLOOR_Y}, anchorTo: {x: cx, y: T.FLOOR_Y}, brightness: 1, shadowOpacity: 1};
-  const lastTop = T.D_TOPS[T.D_TOPS.length - 1];
-  if (t <= lastTop) {
-    const r = repHeight(t, T.D_TOPS, () => CONTROLLED);
-    return {...base, pose: buildPose(hangSpec(cx, r.p, D_FACE))};
-  }
   if (t < T.D_RELEASE) {
-    const p = keys(t, [[lastTop, 1], [lastTop + CONTROLLED.hold * T.D_PERIOD, 1], [T.D_DESCEND_END, 0, easeInOutSine]]);
-    return {...base, pose: buildPose(hangSpec(cx, p, D_FACE))};
+    const p = dFinalP(t);
+    return {
+      ...base,
+      pose: buildPose(hangBody(cx, p, {vel: deriv(dFinalP, t), face: face({open: 0.82}), tight: 0.6})),
+    };
   }
-  const relaxed = face({open: lerp(0.82, 0.7, progress(t, T.D_RELEASE + 0.3, T.D_RELEASE + 0.9))});
-  const hangFeet = feetY(buildPose(hangSpec(cx, 0, D_FACE)));
-  const d = dropPhase(t, T.D_RELEASE, hangFeet);
+  const hangFeet = feetY(buildPose(hangBody(cx, 0, {vel: 0, face: NEUTRAL_FACE, tight: 0.6})));
+  const d = dropPhase(t, T.D_RELEASE, hangFeet, 0.4, 0.42);
+  // glance toward Obsession in the final hold (pupils only; head stays still)
+  const glance = smootherstep(progress(t, 16.9, 17.35));
+  const f = face({open: lerp(0.82, 0.72, progress(t, T.D_RELEASE + 0.3, T.D_RELEASE + 0.9)) * dBlink(t), pupil: {x: 1.8 * glance, y: 0}});
+
+  if (!d.landed) {
+    return {
+      ...base,
+      pose: planted(
+        {neck: {x: cx, y: 0}, lean: 0, torsoFlex: 0, headTilt: 0, headDrop: 0, hands: pathHands(cx, d), legs: d.legs, face: f, gripping: false},
+        d.feet,
+      ),
+    };
+  }
+
+  // planted-foot two-step to screen-left: shift weight right, step left foot, transfer, close right foot
   const st = T.D_STEP;
-  const stepX = lerp(cx, st.toX, easeInOutSine(progress(t, st.start, st.end)));
-  const mid = (st.start + st.end) / 2;
-  const s1 = Math.sin(Math.PI * progress(t, st.start, mid));
-  const s2 = Math.sin(Math.PI * progress(t, mid, st.end));
-  // stepping toward screen-left: left leg leads, right leg follows
-  // additive step offsets on top of the landing legs
-  const legs = {
-    L: {...d.legs.L, thighAngle: d.legs.L.thighAngle - 0.12 * s1, thighFlex: d.legs.L.thighFlex + 0.28 * s1, shinAngle: d.legs.L.shinAngle + 0.04 * s1, shinFlex: d.legs.L.shinFlex + 0.3 * s1},
-    R: {...d.legs.R, thighAngle: d.legs.R.thighAngle - 0.06 * s2, thighFlex: d.legs.R.thighFlex + 0.28 * s2, shinAngle: d.legs.R.shinAngle + 0.02 * s2, shinFlex: d.legs.R.shinFlex + 0.3 * s2},
+  const hipX = keys(t, [
+    [st.start, cx],
+    [st.start + 0.12, cx + 5, easeInOutSine],
+    [st.start + 0.42, cx - 26, easeInOutSine],
+    [st.start + 0.56, cx - 38, easeInOutSine],
+    [st.end, st.toX, easeInOutSine],
+  ]);
+  const footL = {
+    x: keys(t, [[st.start + 0.12, cx - 13], [st.start + 0.4, st.toX - 13, smootherstep]]),
+    y: FOOT_Y - 12 * bump(t, st.start + 0.12, st.start + 0.4),
   };
-  // calm breathing once standing
-  const breath = t > st.end ? Math.sin((t - st.end) * 2 * Math.PI * 0.42) * easeInOutSine(progress(t, st.end, st.end + 0.6)) : 0;
-  const neck = {x: stepX, y: -breath * 1.6};
+  const footR = {
+    x: keys(t, [[st.start + 0.5, cx + 13], [st.end - 0.04, st.toX + 13, smootherstep]]),
+    y: FOOT_Y - 11 * bump(t, st.start + 0.5, st.end - 0.04),
+  };
+  const breath = t > st.end ? Math.sin((t - st.end) * 2 * Math.PI * 0.42) * smootherstep(progress(t, st.end, st.end + 0.6)) : 0;
+  const settle = bump(t, st.end - 0.05, st.end + 0.25); // tiny knee give as the weight settles
+  const squat = 26 * d.absorb + 4 * settle + 3 * bump(t, st.start + 0.15, st.start + 0.45) + 3 * bump(t, st.start + 0.5, st.end);
+  const torsoFlex = 0.25 * d.absorb + 0.012 * breath;
+  const feet = {L: footL, R: footR};
+  const neckY = neckForFeet(hipX, feet, squat, torsoFlex) - breath * 1.2;
+  const swing = 3 * (bump(t, st.start + 0.12, st.start + 0.4) - bump(t, st.start + 0.5, st.end));
   return {
     ...base,
-    pose: planted(
-      {
-        neck,
-        lean: 0,
-        torsoFlex: d.absorb * 0.25,
-        headTilt: 0,
-        headDrop: 0,
-        hands: pathHands(stepX, {armX: d.armX + breath * 0.6, armY: d.armY}),
-        legs,
-        face: relaxed,
-        gripping: false,
-      },
-      d.feet,
-    ),
+    pose: buildPose({
+      neck: {x: hipX, y: neckY},
+      lean: (hipX - lerp(footL.x, footR.x, 0.5)) * -0.0015,
+      torsoFlex,
+      headTilt: 0,
+      headDrop: 0,
+      hands: (() => {
+        const h = pathHands(hipX, d, swing);
+        return {L: {x: h.L.x, y: neckY + h.L.y}, R: {x: h.R.x, y: neckY + h.R.y}};
+      })(),
+      legs: standLegs(),
+      feet,
+      armStraight: 1,
+      face: f,
+      gripping: false,
+      shrug: 0.8 * breath,
+    }),
   };
 };
 
-// ---------- OBSESSION ----------
-
-const O_FACE_KEYS = {
-  browAngle: [[0, 0], [6.0, 0], [7.2, 10], [13.0, 12], [15.0, 18], [20, 19]] as Key[],
-  open: [[0, 0.82], [6.0, 0.82], [7.5, 0.72], [13.0, 0.68], [15.0, 0.52], [20, 0.48]] as Key[],
+// ------------------------------------------------------------------ OBSESSION
+const oFatigue = (t: number) => smootherstep(progress(t, T.O_FATIGUE.start, T.O_FATIGUE.full));
+const oStyle = (P: number, t0: number): RepStyle => {
+  if (P >= 1.4) return {hold: 0.05, descent: 0.45, bottom: 0.06, pullBias: 0.52, descentBias: 0.45};
+  if (P >= 1.2) return {hold: 0.04, descent: 0.46, bottom: 0.05, pullBias: 0.6, descentBias: 0.47};
+  if (P >= 0.95) return {hold: 0.035, descent: 0.47, bottom: 0.04, pullBias: 0.66, descentBias: 0.48};
+  // 0.75 s reps: explosive drive, then a grind near the bar that deepens with fatigue
+  return {hold: 0.03, descent: 0.43, bottom: 0.04, pullBias: 0.62 + 0.06 * oFatigue(t0), descentBias: 0.5};
 };
-
-const oPhases = (P: number): RepPhases => (P <= 1.01 ? EXPLOSIVE : CONTROLLED);
+const oRep = (t: number) => repCurve(t, T.O_TOPS, (P, i) => oStyle(P, T.O_TOPS[i]));
 
 export const obsession = (t: number): CharacterFrame => {
   const cx = T.STATION_X.O;
-  const r = repHeight(t, T.O_TOPS, oPhases);
-  const fatigue = easeInOutSine(progress(t, T.O_FATIGUE.start, T.O_FATIGUE.full));
+  const r = oRep(t);
+  const vel = deriv((s) => oRep(s).p, t);
+  const F = oFatigue(t);
   const late = progress(t, T.O_FATIGUE.full, T.DURATION_S);
-  const amp = fatigue * (1.2 + 1.8 * late); // px, grows 1 → 3
-  const holdBoost = r.phase === 'hold' || r.phase === 'bottom' ? 1.25 : 0.75;
-  const tx = amp * holdBoost * wobble(t, 11, 9);
-  const ty = amp * holdBoost * 0.6 * wobble(t, 17, 9.7);
-  const driving = r.phase === 'pull' ? Math.sin(Math.PI * r.p) : 0;
+  const power = smootherstep(progress(t, 6.0, 9.0));
+  // controlled trembling, strongest at the top squeeze and the dead hang
+  const nearTop = clamp((r.p - 0.82) / 0.18);
+  const weight = r.phase === 'bottom' ? 1.1 : 0.7 + 0.6 * nearTop;
+  const amp = F * (1.1 + 1.9 * late) * weight;
+  const pullArc = r.phase === 'pull' ? Math.sin(Math.PI * r.x) : 0;
   const f = face({
-    browAngle: keys(t, O_FACE_KEYS.browAngle),
-    open: keys(t, O_FACE_KEYS.open),
-    pupil: {x: 0, y: -0.8 * driving},
+    browAngle: keys(t, [[0, 0], [6.0, 0], [7.2, 10], [13.0, 13], [15.0, 19], [17.0, 23], [20, 24]]),
+    browLift: keys(t, [[13.0, 0], [16.0, -1.5]]),
+    open: keys(t, [[0, 0.82], [6.0, 0.82], [7.5, 0.72], [13.0, 0.66], [15.0, 0.5], [17.0, 0.42], [20, 0.4]]) - 0.16 * F * nearTop,
+    // eyes up to the bar while driving; a level stare at the camera when fatigued at the top
+    pupil: {x: 0, y: -0.9 * pullArc * (1 - 0.7 * F)},
   });
   return {
     depth: 1,
@@ -423,12 +470,51 @@ export const obsession = (t: number): CharacterFrame => {
     brightness: 1,
     shadowOpacity: 1,
     pose: buildPose(
-      hangSpec(cx, r.p, f, {
-        neck: {x: cx + tx, y: lerp(T.HANG_NECK, T.TOP_NECK, r.p) + ty},
-        headDrop: fatigue * 6 * (1 - r.p),
-        headTilt: fatigue * 0.015 * wobble(t, 23, 2),
-        legs: hangLegs(0.08 * driving, 0.1 * driving),
+      hangBody(cx, r.p, {
+        vel,
+        face: f,
+        tight: 0.4 + 0.6 * power,
+        dx: amp * wobble(t, 11, 9),
+        dy: amp * 0.6 * wobble(t, 17, 9.7),
+        headDrop: F * 5 * (1 - clamp(r.p)),
+        headTilt: F * 0.028 * wobble(t, 23, 1.4) + amp * 0.004 * wobble(t, 29, 8),
+        faceShiftY: -2.5 * F * nearTop, // chin pushed over the bar
+        breath: F * Math.sin(t * 2 * Math.PI * 1.6) * (r.phase === 'bottom' ? 1 : 0.3),
       }),
     ),
   };
+};
+
+// ------------------------------------------------------------------ phase hand-offs
+// Each hand-off blends from the last pose of the outgoing phase (frozen at the switch time, with the
+// body carried along by the incoming motion) into the incoming phase over a short window.
+const handoff = (raw: (t: number) => CharacterFrame, t: number, at: number, len: number, anchor: 'neck' | 'feet' = 'neck'): CharacterFrame => {
+  const cur = raw(t);
+  if (t < at || t >= at + len) return cur;
+  const before = raw(at - 1e-4);
+  // carry the outgoing pose with the incoming phase's overall travel (neck delta, or planted feet)
+  const startNow = raw(at);
+  const ref = (p: Pose) => (anchor === 'neck' ? p.neck : {x: (p.ftL.x + p.ftR.x) / 2, y: feetY(p)});
+  const dx = ref(cur.pose).x - ref(startNow.pose).x;
+  const dy = ref(cur.pose).y - ref(startNow.pose).y;
+  return {...cur, pose: blendPose(shift(before.pose, dx, dy), cur.pose, (t - at) / len)};
+};
+
+export const motivation = (t: number): CharacterFrame => {
+  let f = (s: number) => motivationRaw(s);
+  const g1 = f;
+  f = (s) => handoff(g1, s, T.M_RELEASE, 0.14);
+  const g2 = f;
+  f = (s) => handoff(g2, s, T.M_WALK.start, 0.2);
+  return f(t);
+};
+
+export const discipline = (t: number): CharacterFrame => {
+  const land = T.D_RELEASE + 0.17;
+  let f = (s: number) => disciplineRaw(s);
+  const g1 = f;
+  f = (s) => handoff(g1, s, T.D_RELEASE, 0.14);
+  const g2 = f;
+  f = (s) => handoff(g2, s, land, 0.12, 'feet');
+  return f(t);
 };

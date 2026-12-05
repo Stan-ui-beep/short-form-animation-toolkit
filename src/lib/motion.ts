@@ -97,3 +97,62 @@ export const counterValue = (t: number, tickFrames60: number[]) => {
   for (const tick of tickFrames60) if (tick <= f) n++;
   return n;
 };
+
+// ---------------------------------------------------------------- v2 rep curves
+export const smootherstep = (x: number) => {
+  const c = clamp(x);
+  return c * c * c * (c * (6 * c - 15) + 10);
+};
+/** Schlick bias: b > 0.5 front-loads the motion (fast start, slow finish), b < 0.5 back-loads it. */
+export const bias = (x: number, b: number) => x / ((1 / b - 2) * (1 - x) + 1);
+
+export interface RepStyle {
+  hold: number; // fraction of the period squeezing at the top
+  descent: number;
+  bottom: number; // dead-hang settle
+  pullBias: number; // 0.5 even; > 0.5 explosive start + grind near the top
+  descentBias?: number; // 0.5 even; < 0.5 slow, controlled first half
+}
+
+export type RepPhase = 'hold' | 'descent' | 'bottom' | 'pull' | 'after';
+
+/**
+ * Velocity-continuous pull-up height (0 = dead hang, 1 = chin over bar). Every turnaround has zero
+ * velocity and zero acceleration (smootherstep), so there are no mechanical stops or snaps.
+ */
+export const repCurve = (
+  t: number,
+  tops: number[],
+  style: (period: number, index: number) => RepStyle,
+  topValue: (index: number) => number = () => 1,
+): {p: number; seg: number; x: number; phase: RepPhase} => {
+  if (t <= tops[0]) return {p: topValue(0), seg: -1, x: 0, phase: 'hold'};
+  for (let i = 0; i < tops.length - 1; i++) {
+    const a = tops[i];
+    const b = tops[i + 1];
+    if (t > b) continue;
+    const P = b - a;
+    const st = style(P, i);
+    const u = (t - a) / P;
+    const from = topValue(i);
+    const to = topValue(i + 1);
+    const d0 = st.hold;
+    const d1 = d0 + st.descent;
+    const d2 = d1 + st.bottom;
+    if (u < d0) {
+      const x = u / d0;
+      return {p: from + 0.012 * Math.sin(Math.PI * x), seg: i, x, phase: 'hold'};
+    }
+    if (u < d1) {
+      const x = (u - d0) / st.descent;
+      return {p: from * (1 - smootherstep(bias(x, st.descentBias ?? 0.5))), seg: i, x, phase: 'descent'};
+    }
+    if (u < d2) return {p: 0, seg: i, x: (u - d1) / st.bottom, phase: 'bottom'};
+    const x = (u - d2) / (1 - d2);
+    return {p: to * smootherstep(bias(x, st.pullBias)), seg: i, x, phase: 'pull'};
+  }
+  return {p: topValue(tops.length - 1), seg: tops.length - 1, x: 0, phase: 'after'};
+};
+
+/** Central-difference derivative of any time function (per second). */
+export const deriv = (f: (t: number) => number, t: number, h = 1 / 240) => (f(t + h) - f(t - h)) / (2 * h);
