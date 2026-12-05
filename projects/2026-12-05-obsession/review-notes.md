@@ -45,4 +45,5 @@ New subtle additions to approve or remove: Motivation's frustration beat (the be
 8.55 s, not 8.3 s); Discipline's pupil-only glance toward Obsession during the hold (16.9–17.35 s).
 
 ## Status
-- [ ] Preview v2 approved (Gate C) — awaiting user review
+- [x] Preview v2 approved by the user (2026-12-05): "its good"; v2 additions kept as rendered
+- [ ] Final 1080 × 1920, 60 fps render — on hold: the user said no render is needed for now
