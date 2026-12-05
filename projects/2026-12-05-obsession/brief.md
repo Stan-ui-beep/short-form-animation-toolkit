@@ -20,7 +20,7 @@ They are not promoted to fixed rules in `creative/creative-profile.md`.
 | Default rule (CLAUDE.md / profile) | This video |
 |---|---|
 | Runtime 10–15 s | **20 s** |
-| Faceless characters | **Small eyes + very subtle eyebrows** |
+| Faceless characters | **Small white eyes with subtle dark pupils/outline + very subtle dark-charcoal brows** |
 | End with one short final sentence | **No closing message**; fade to black |
 | Music **and** sound effects | **Soundtrack only**, no SFX |
 | Restrained red as the only accent | Gold (Motivation) + deep red (Obsession) counters |
@@ -32,6 +32,6 @@ They are not promoted to fixed rules in `creative/creative-profile.md`.
 
 ## Approval
 - [x] Concept approved (supplied by user)
-- [ ] Storyboard approved (Gate A)
+- [ ] Storyboard approved (Gate A) — rev 1 approved with corrections; rev 2 awaiting approval
 - [ ] Preview approved (Gate C)
 - [ ] Final video approved (Gate D)

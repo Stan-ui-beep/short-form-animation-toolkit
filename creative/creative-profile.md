@@ -27,6 +27,11 @@ _Add experiments here and mark their outcome._
 
 ## Video-specific feedback
 _Add dated notes tied to a project folder._
+- 2026-12-05 · `projects/2026-12-05-obsession` (storyboard feedback, video-specific):
+  - Eyes, when used, must be white with subtle dark pupils/outline; brows dark charcoal and very subtle. Never dark eyes.
+  - Live counters: stylised counting is preferred over 1:1 reps; leads should be clearly noticeable but moderate.
+  - In the final push-in, keep the departed characters visible (walking away / standing aside) rather than empty stations.
+  - Approved exceptions for this video only: 20 s runtime, eyes/brows, no final sentence, soundtrack-only (no SFX).
 
 ## Open questions
 _Add unresolved creative or technical decisions._
