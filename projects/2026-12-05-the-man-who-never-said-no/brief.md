@@ -2,7 +2,7 @@
 
 - Project ID: 2026-12-05-the-man-who-never-said-no
 - Date: 2026-12-05
-- Status: GATE C — preview v2 delivered (revision of v1 per the user's V2 revision brief), awaiting review. **Final render (Gate D) not authorised.**
+- Status: FINAL — preview v2 approved; final 1080 × 1920 60 fps render v1 delivered, awaiting the user's review.
 - Source: User's "PRODUCTION BRIEF — THE MAN WHO NEVER SAID NO" (2026-12-05), Storyboard Version 1 approved.
 - Topic: Human behaviour — people-pleasing and the cost of never saying no.
 - Story: A people-pleaser gets an invitation from his parent, spends the day helping everyone else, arrives
@@ -34,5 +34,6 @@
 ## Approval
 - [x] Concept approved (supplied by user)
 - [x] Storyboard Version 1 approved (supplied by user)
-- [ ] Preview approved (Gate C)
-- [ ] Final render authorised (Gate D)
+- [x] Preview approved (Gate C) — v2, 2026-12-05
+- [x] Final render authorised (Gate D) — 2026-12-05
+- [ ] Final video approved

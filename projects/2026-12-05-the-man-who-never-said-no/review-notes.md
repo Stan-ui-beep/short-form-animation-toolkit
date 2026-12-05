@@ -105,6 +105,23 @@ Files (not in Git): `renders/mwnsn_preview_v2.mp4` (sha256 `30a62a3c…31b2d`, 8
 - Google Drive upload: **not done**. The MP4 (8.6 MB) is over the Drive connector's per-call limit (about 7.5 MB of file data),
   so nothing was sent.
 
+- [x] Preview v2 approved by the user (2026-12-05): "start final render".
+
+## Gate D — final render v1 (2026-12-05)
+File (not in Git): `renders/mwnsn_final_v1.mp4` (sha256 `0b68b972…900dd7`, 47,475,743 bytes); delivered as an attachment in chat (the user chose this).
+Same source as preview v2 and the same `audio/mix_v2.wav`; nothing else was changed.
+
+Rendered with Remotion `ManWhoNeverSaidNo` (`--muted --crf=16`) in 8 min 59 s. Remotion still wrote full-range `yuvj420p`,
+so the mux re-encodes the video once (x264 High, CRF 16, preset slow, yuv420p limited range, BT.709 tags).
+
+Verified on the actual file:
+- Video: H.264 High, 1080 × 1920, DAR 9:16, yuv420p (tv range), 60/1 fps, 1,800 frames (1,800 decoded), 30.000 s, ~12.7 Mb/s.
+- Audio: AAC-LC, stereo, 48 kHz, 256 kb/s, 30.000 s; both streams start at 0.
+- Full decode: 0 errors.
+- Loudness: −21.1 LUFS, LRA 11.0 LU, true peak −3.9 dBFS.
+- Sync: knocks at 17.000 / 17.435, box thud at 10.450, tin drop at 24.550 (expected 17.00 / 17.44 / 10.45 / 24.55).
+- Silence from 28.89 s to the end. Black from 29.600 s, and the last frame's maximum luma is 0.
+- Visual check: a one-frame-per-second strip of the whole film plus a full-resolution crop of the note insert. The text is sharp and exact.
+
 ## Status
-- [ ] Preview v2 reviewed by the user
-- [ ] Final 1080 × 1920, 60 fps render — **NOT AUTHORISED**; awaiting explicit approval
+- [ ] Final video reviewed by the user
