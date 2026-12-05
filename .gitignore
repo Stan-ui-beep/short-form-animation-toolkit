@@ -1,0 +1,10 @@
+node_modules/
+out/
+renders/
+projects/*/renders/
+projects/*/audio/*.wav
+projects/*/audio/*.m4a
+public/audio/
+*.mp4
+.remotion/
+public/obsession/

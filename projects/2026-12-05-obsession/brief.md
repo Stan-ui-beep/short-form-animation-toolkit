@@ -2,7 +2,7 @@
 
 - Project ID: 2026-12-05-obsession
 - Date: 2026-12-05
-- Status: STORYBOARD REVIEW (Gate A)
+- Status: FINAL REVIEW — Gate C preview v1 delivered, awaiting review
 - Topic / niche: Self-improvement — Motivation vs Discipline vs Obsession
 - Source: User master prompt "CLAUDE CODE MASTER PROMPT — OBSESSION" (2026-12-05)
 - Core message: Motivation fades, discipline finishes, obsession keeps going.
@@ -32,6 +32,6 @@ They are not promoted to fixed rules in `creative/creative-profile.md`.
 
 ## Approval
 - [x] Concept approved (supplied by user)
-- [ ] Storyboard approved (Gate A) — rev 1 approved with corrections; rev 2 awaiting approval
+- [x] Storyboard approved (Gate A) — rev 2 approved 2026-12-05
 - [ ] Preview approved (Gate C)
 - [ ] Final video approved (Gate D)
