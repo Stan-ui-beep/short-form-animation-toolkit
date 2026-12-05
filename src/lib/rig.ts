@@ -32,6 +32,7 @@ export interface Face {
   pupil: Vec; // px offset of pupils
   shiftX: number; // px offset of the whole face (turning)
   shiftY?: number; // px, + = face slides down (head pitched toward the floor)
+  smile?: number; // 0..1 "eye smile": the lower lid rises into a crescent (no mouth needed)
 }
 
 export const NEUTRAL_FACE: Face = {visible: 1, open: 0.85, browAngle: 0, browLift: 0, pupil: {x: 0, y: 0}, shiftX: 0};

@@ -32,6 +32,12 @@ _Add dated notes tied to a project folder._
   - Live counters: stylised counting is preferred over 1:1 reps; leads should be clearly noticeable but moderate.
   - In the final push-in, keep the departed characters visible (walking away / standing aside) rather than empty stations.
   - Approved exceptions for this video only: 20 s runtime, eyes/brows, no final sentence, soundtrack-only (no SFX).
+- 2026-12-05 · `projects/2026-12-05-the-man-who-never-said-no` (production brief, video-specific):
+  - Approved exceptions for this video only: 30 s runtime; protagonist with small white eyes, subtle dark
+    pupils/outlines and subtle charcoal brows (no mouth/nose); supporting characters distinguished by subtle
+    clothing and posture; no final text (hard cut to black); realistic SFX and environmental audio only —
+    no music of any kind.
+  - Intentional silence is part of the design (the note, the final close-up).
 
 ## Open questions
 _Add unresolved creative or technical decisions._
